@@ -1,0 +1,165 @@
+<UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="Transparent" FontFamily="{StaticResource UiFont}">
+
+  <UserControl.Resources>
+    <Style x:Key="FieldLabel" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource T.Caption}">
+      <Setter Property="Foreground" Value="{DynamicResource TextTertiaryBrush}"/>
+      <Setter Property="Margin" Value="0,0,0,2"/>
+    </Style>
+    <Style x:Key="FieldValue" TargetType="{x:Type TextBlock}">
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+      <Setter Property="Margin" Value="0,0,0,14"/>
+    </Style>
+  </UserControl.Resources>
+
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/>
+    </Grid.RowDefinitions>
+
+    <Grid Grid.Row="0" Margin="24,20,18,0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*"/>
+        <ColumnDefinition Width="Auto"/>
+      </Grid.ColumnDefinitions>
+      <StackPanel Grid.Column="0" VerticalAlignment="Center">
+        <TextBlock x:Name="Title" Style="{StaticResource T.Title}" Text="设" Foreground="{DynamicResource TextPrimaryBrush}"/>
+        <TextBlock x:Name="Subtitle" Style="{StaticResource T.Caption}"
+                   Foreground="{DynamicResource TextTertiaryBrush}" Margin="0,4,0,0" Text="移动宽带调制解调器与 SIM 卡信息"/>
+      </StackPanel>
+      <Button x:Name="RefreshBtn" Grid.Column="1" Style="{StaticResource SecondaryButton}" Height="34" Padding="12,0"
+              VerticalAlignment="Center">
+        <StackPanel Orientation="Horizontal">
+          <TextBlock Text="&#xE72C;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center"/>
+          <TextBlock x:Name="RefreshText" Text="刷新" Margin="7,0,0,0" VerticalAlignment="Center" FontSize="12.5"/>
+        </StackPanel>
+      </Button>
+    </Grid>
+
+    <ScrollViewer Grid.Row="1" Margin="24,16,12,0" VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Margin="0,0,12,24">
+
+        <!-- hero -->
+        <Border x:Name="Hero" Style="{StaticResource Card}" Padding="18,16">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto"/>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <Border Grid.Column="0" Width="52" Height="52" CornerRadius="14"
+                    Background="{DynamicResource AccentSubtleBrush}">
+              <TextBlock x:Name="HeroGlyph" Text="&#xE8EA;" FontFamily="{StaticResource IconFont}" FontSize="22"
+                         Foreground="{DynamicResource AccentBrush}"
+                         HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="14,0,10,0">
+              <TextBlock x:Name="DeviceName" Text="未检测到设备" FontSize="16" FontWeight="SemiBold"
+                         TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextPrimaryBrush}"/>
+              <TextBlock x:Name="DeviceSub" Text="演示模式" FontSize="12.5" Margin="0,3,0,0"
+                         Foreground="{DynamicResource TextTertiaryBrush}" TextTrimming="CharacterEllipsis"/>
+            </StackPanel>
+            <Border Grid.Column="2" VerticalAlignment="Center" CornerRadius="12" Padding="10,4"
+                    Background="{DynamicResource ControlBgBrush}">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock x:Name="SignalGlyph" Text="&#xE874;" FontFamily="{StaticResource IconFont}" FontSize="12"
+                           VerticalAlignment="Center" Foreground="{DynamicResource SuccessBrush}"/>
+                <TextBlock x:Name="SignalText" Text="信号良好" FontSize="11.5" Margin="6,0,0,0"
+                           VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}"/>
+              </StackPanel>
+            </Border>
+          </Grid>
+        </Border>
+
+        <!-- demo banner -->
+        <Border x:Name="DemoBanner" CornerRadius="8" Padding="14,10" Margin="0,12,0,0"
+                Background="{DynamicResource AccentSubtleBrush}" Visibility="Collapsed">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Text="&#xE946;" FontFamily="{StaticResource IconFont}" FontSize="14"
+                       Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Top" Margin="0,1,10,0"/>
+            <TextBlock x:Name="DemoText" FontSize="12.5" TextWrapping="Wrap"
+                       Foreground="{DynamicResource TextSecondaryBrush}"
+                       Text="当前运行在演示模式：所有会话与收发记录都保存在本地，不会真的发送短信。"/>
+          </StackPanel>
+        </Border>
+
+        <!-- sms device picker -->
+        <Border x:Name="SmsDeviceCard" Style="{StaticResource Card}" Padding="18,16" Margin="0,12,0,0">
+          <StackPanel>
+            <TextBlock x:Name="SmsDeviceTitle" FontSize="14" FontWeight="SemiBold" Text="短信设" Foreground="{DynamicResource TextPrimaryBrush}"/>
+            <TextBlock x:Name="SmsDeviceHint" FontSize="11.5" Margin="0,3,0,10" TextWrapping="Wrap"
+                       Foreground="{DynamicResource TextTertiaryBrush}"
+                       Text="多模组或多 SIM 时，可在这里指定用哪一个收发短信。"/>
+            <ComboBox x:Name="SmsDeviceBox" Height="32" HorizontalAlignment="Left" MinWidth="360"/>
+          </StackPanel>
+        </Border>
+        <!-- info card -->
+        <Border Style="{StaticResource Card}" Padding="18,16" Margin="0,12,0,0">
+          <StackPanel>
+            <TextBlock x:Name="InfoTitle" Text="设备信息" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,10" Foreground="{DynamicResource TextPrimaryBrush}"/>
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+              </Grid.ColumnDefinitions>
+              <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                <TextBlock x:Name="LblManufacturer" Style="{StaticResource FieldLabel}" Text="制造商" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                <TextBlock x:Name="ValManufacturer" Style="{StaticResource FieldValue}" Text="" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                <TextBlock x:Name="LblOperator" Style="{StaticResource FieldLabel}" Text="运营商" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                <TextBlock x:Name="ValOperator" Style="{StaticResource FieldValue}" Text="" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                <TextBlock x:Name="LblRegistration" Style="{StaticResource FieldLabel}" Text="网络注册" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                <TextBlock x:Name="ValRegistration" Style="{StaticResource FieldValue}" Text="" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                <TextBlock x:Name="LblImei" Style="{StaticResource FieldLabel}" Text="IMEI" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                <TextBlock x:Name="ValImei" Style="{StaticResource FieldValue}" Text="" Foreground="{DynamicResource TextPrimaryBrush}"/>
+              </StackPanel>
+              <StackPanel Grid.Column="1">
+                <TextBlock x:Name="LblModel" Style="{StaticResource FieldLabel}" Text="型号" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                <TextBlock x:Name="ValModel" Style="{StaticResource FieldValue}" Text="" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                <TextBlock x:Name="LblNumber" Style="{StaticResource FieldLabel}" Text="本机号码" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                <TextBlock x:Name="ValNumber" Style="{StaticResource FieldValue}" Text="" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                <TextBlock x:Name="LblNetwork" Style="{StaticResource FieldLabel}" Text="网络类型" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                <TextBlock x:Name="ValNetwork" Style="{StaticResource FieldValue}" Text="" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                <TextBlock x:Name="LblImsi" Style="{StaticResource FieldLabel}" Text="IMSI" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                <TextBlock x:Name="ValImsi" Style="{StaticResource FieldValue}" Text="" Foreground="{DynamicResource TextPrimaryBrush}"/>
+              </StackPanel>
+            </Grid>
+          </StackPanel>
+        </Border>
+
+        <!-- ussd card -->
+        <Border Style="{StaticResource Card}" Padding="18,16" Margin="0,12,0,0">
+          <StackPanel>
+            <TextBlock x:Name="UssdTitle" Text="USSD 指令" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+            <TextBlock x:Name="UssdHint" FontSize="12.5" Margin="0,4,0,12" TextWrapping="Wrap"
+                       Foreground="{DynamicResource TextTertiaryBrush}"
+                       Text="例如 *100# 查询余额，*101# 查询流量。演示模式下会返回一条示例结果。"/>
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+              </Grid.ColumnDefinitions>
+              <Border Grid.Column="0" Height="36" CornerRadius="6" Background="{DynamicResource InputBgBrush}"
+                      BorderBrush="{DynamicResource ControlBorderBrush}" BorderThickness="1">
+                <TextBox x:Name="UssdInput" BorderThickness="0" Background="Transparent" FontSize="13"
+                         VerticalContentAlignment="Center" Padding="10,0" CharacterCasing="Upper"
+                         Text="*100#"/>
+              </Border>
+              <Button x:Name="UssdBtn" Grid.Column="1" Style="{StaticResource PrimaryButton}" Height="36"
+                      Padding="16,0" Margin="8,0,0,0">
+                <TextBlock x:Name="UssdSendText" Text="发送" FontSize="12.5"/>
+              </Button>
+            </Grid>
+            <Border x:Name="UssdResultBox" CornerRadius="6" Padding="12,10" Margin="0,12,0,0"
+                    Background="{DynamicResource InputBgBrush}" Visibility="Collapsed">
+              <TextBlock x:Name="UssdResult" FontSize="12.5" TextWrapping="Wrap" LineHeight="19" Foreground="{DynamicResource TextPrimaryBrush}"/>
+            </Border>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>
