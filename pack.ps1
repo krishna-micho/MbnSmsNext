@@ -19,7 +19,7 @@ if (-not (Test-Path $exe)) { throw "missing $exe" }
 $out = Join-Path $root $OutDir
 New-Item -ItemType Directory -Path $out -Force | Out-Null
 # Only refresh our own outputs; keep installers produced by build-installer.ps1.
-foreach ($keep in @('MbnSmsNext.exe', 'LICENSE', 'README.md', 'SHA256SUMS.txt')) {
+foreach ($keep in @('MbnSmsNext.exe', 'LICENSE', 'THIRD-PARTY.md', 'README.md', 'SHA256SUMS.txt')) {
     $f = Join-Path $out $keep
     if (Test-Path $f) { Remove-Item $f -Force }
 }
@@ -31,6 +31,7 @@ $name = "MbnSmsNext-" + $version.FileVersion.TrimEnd('.0')
 
 Copy-Item $exe (Join-Path $out 'MbnSmsNext.exe')
 Copy-Item (Join-Path $root 'LICENSE') (Join-Path $out 'LICENSE')
+Copy-Item (Join-Path $root 'THIRD-PARTY.md') (Join-Path $out 'THIRD-PARTY.md')
 Copy-Item (Join-Path $root 'README.md') (Join-Path $out 'README.md')
 
 if ($WithLang) {
