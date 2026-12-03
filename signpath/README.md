@@ -9,7 +9,7 @@ SignPath Foundation 给开源项目**免费**签发受信任的 Windows 代码�
 
 | 条件 | 现状 |
 | --- | --- |
-| 公开的 GitHub 仓库，含完整可构建源码 | ⚠️ `github.com/krishna-micho` 目前 **0 个公开仓库**，需要先 `git init` + push |
+| 公开的 GitHub 仓库，含完整可构建源码 | ✅ <https://github.com/krishna-micho/MbnSmsNext>（public，MIT，已推送 81 个文件） |
 | OSI 认可的开源许可证文件 | ✅ `LICENSE`（MIT） |
 | 能从仓库一键构建出发布物 | ✅ `build.ps1` → `pack.ps1` → `installer\build-installer.ps1` |
 | 产物由 GitHub Actions 构建 | ✅ `.github\workflows\release.yml` |
@@ -21,7 +21,7 @@ cd C:\Users\Tsukio\Documents\dsh-programing\MbnSmsNext
 ..\..\MbnSmsNext\tools\git\cmd\git.exe init -b main        # 或直接用系统 git
 .\tools\git\cmd\git.exe add -A
 .\tools\git\cmd\git.exe -c user.name="Krishna Micho" -c user.email="you@example.com" commit -m "MbnSms Next 2.0.6: Windows 短信工具首个开源版本"
-.\tools\git\cmd\git.exe remote add origin https://github.com/krishna-micho/MbnSmsNext.git
+# 仓库已建好，本地 remote 已指向 origin
 .\tools\git\cmd\git.exe push -u origin main
 ```
 
