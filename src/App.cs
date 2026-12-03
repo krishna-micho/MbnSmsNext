@@ -203,6 +203,22 @@ namespace MbnSmsNext
                     Dispatcher.BeginInvoke(new Action(delegate { TrayMenu.Show(MainShell); }));
                 }
 
+#if DEBUG
+                string[] cmd = Environment.GetCommandLineArgs();
+                if (Array.IndexOf(cmd, "--ui-hover") >= 0 || Array.IndexOf(cmd, "--ui-hover-l") >= 0
+                    || Array.IndexOf(cmd, "--ui-select") >= 0)
+                {
+                    bool hoverLeft = Array.IndexOf(cmd, "--ui-hover-l") >= 0;
+                    bool select = Array.IndexOf(cmd, "--ui-select") >= 0;
+                    Dispatcher.BeginInvoke(new Action(delegate
+                    {
+                        MainShell.SelectPage("messages");
+                        if (select) { MainShell.Messages.DebugSelectMode(2); }
+                        else { MainShell.Messages.DebugHoverFirst(hoverLeft); }
+                    }), DispatcherPriority.Loaded);
+                }
+#endif
+
                 System.Threading.Thread listener = new System.Threading.Thread(ListenForSecondInstance);
                 listener.IsBackground = true;
                 listener.Name = "single-instance-listener";

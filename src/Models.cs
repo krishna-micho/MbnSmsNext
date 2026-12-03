@@ -195,8 +195,20 @@ namespace MbnSmsNext
         public bool HasUnread { get { return _unread > 0; } }
         public string UnreadText { get { return _unread > 99 ? "99+" : _unread.ToString(); } }
 
-        public bool Pinned { get { return _pinned; } set { if (Set(ref _pinned, value, "Pinned")) Raise("PinGlyph"); } }
+        public bool Pinned { get { return _pinned; } set { if (Set(ref _pinned, value, "Pinned")) { Raise("PinGlyph"); Raise("StarGlyph"); } } }
         public bool Muted { get { return _muted; } set { Set(ref _muted, value, "Muted"); } }
+
+        // 列表交互用的瞬时状态（不写入数据文件）
+        private bool _hoverLeft;
+        private bool _hoverRight;
+        private bool _showPick;
+        private bool _picked;
+
+        public bool HoverLeft { get { return _hoverLeft; } set { Set(ref _hoverLeft, value, "HoverLeft"); } }
+        public bool HoverRight { get { return _hoverRight; } set { Set(ref _hoverRight, value, "HoverRight"); } }
+        public bool ShowPick { get { return _showPick; } set { Set(ref _showPick, value, "ShowPick"); } }
+        public bool Picked { get { return _picked; } set { Set(ref _picked, value, "Picked"); } }
+        public string StarGlyph { get { return _pinned ? "\uE735" : "\uE734"; } }
 
         public DateTime Updated { get { return _updated; } set { if (Set(ref _updated, value, "Updated")) Raise("UpdatedText"); } }
 
