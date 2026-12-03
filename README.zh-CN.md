@@ -18,17 +18,6 @@
 
 ---
 
-## 截图
-
-| 界面 | 说明 |
-| --- | --- |
-| ![消息](docs/screenshots/01-messages.png) | 会话列表 + 气泡对话（浅色） |
-| ![深色](docs/screenshots/08-dark.png) | 深色主题下的会话视图 |
-| ![联系人](docs/screenshots/02-contacts.png) | 联系人列表（含 CSV 导入导出） |
-| ![模板](docs/screenshots/03-templates.png) | 模板卡片 |
-| ![设备](docs/screenshots/06-device.png) | 设备信息与 USSD |
-| ![设置](docs/screenshots/07-settings.png) | 外观 / 消息 / 托盘 / 数据 / 关于 |
-
 ## 功能
 
 | 模块 | 说明 |
@@ -63,8 +52,6 @@
 
 - **最小化**（标题栏 − 或 Win+↓）固定收进**任务栏**；托盘图标始终常驻，与是否最小化无关。
 - **关闭**（标题栏 ✕）按「设置 → 托盘 → 关闭窗口时行为」执行：**归入通知栏**（默认）或 **退出程序**。第一次关闭会询问一次，选完即记住。
-
-![](docs/screenshots/23-close-prompt.png)
 
 ## 快捷键
 
@@ -137,10 +124,6 @@ MbnSmsNext.exe --tray
 4. 侧边栏徽标与托盘 tooltip 的未读数同步。
 
 免打扰时段（设置 → 消息 → 免打扰，默认 23:00–07:00，支持跨午夜）只计数不打扰。
-
-| 普通托盘图标 | 有未读（闪动用） |
-| --- | --- |
-| ![](docs/screenshots/18-tray-normal.png) | ![](docs/screenshots/17-tray-alert.png) |
 
 程序图标、窗口左上角标志、托盘图标、闪动图标都由同一份画法 `src/AppIcon.cs` 生成，不会出现四套不一致的图标。`Resources/app.ico`（16–256 px）由 `MbnSmsNext.exe --write-icon Resources\app.ico` 现场生成。
 
