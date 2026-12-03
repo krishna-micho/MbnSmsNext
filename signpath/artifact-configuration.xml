@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SignPath Artifact Configuration for MbnSms Next
+  https://docs.signpath.io/artifact-configuration/syntax
+
+  The GitHub workflow uploads `dist/*.exe` via actions/upload-artifact, which
+  stores them as a single ZIP archive -> root element must be <zip-file>.
+  Schema namespace is required and must end with /v1.
+-->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" default-value="2.0.6"/>
+  </parameters>
+  <zip-file>
+    <!-- main application -->
+    <pe-file path="MbnSmsNext.exe" product-name="MbnSms Next" product-version="${version}">
+      <authenticode-sign/>
+    </pe-file>
+    <!-- Inno Setup installer (name carries the version) -->
+    <pe-file path="MbnSmsNext-*-Setup.exe" max-matches="unbounded" product-name="MbnSms Next" product-version="${version}">
+      <authenticode-sign/>
+    </pe-file>
+  </zip-file>
+</artifact-configuration>

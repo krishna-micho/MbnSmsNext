@@ -1,0 +1,105 @@
+name: release
+
+# 手动触发：Actions → release → Run workflow，填版本号（与 src\AssemblyInfo.cs 一致）
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "版本号，例如 2.0.6"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET Framework compiler
+        shell: pwsh
+        run: |
+          # windows-latest 自带 .NET Framework 4.8 与 csc.exe
+          Test-Path "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+
+      - name: Build
+        shell: pwsh
+        run: powershell -ExecutionPolicy Bypass -File .\build.ps1 -Clean
+
+      - name: Pack
+        shell: pwsh
+        run: powershell -ExecutionPolicy Bypass -File .\pack.ps1 -SkipBuild -WithLang
+
+      - name: Build installer
+        shell: pwsh
+        run: |
+          # Inno Setup 6 预装在 windows-latest 上
+          powershell -ExecutionPolicy Bypass -File .\installer\build-installer.ps1 -SkipPack
+
+      # ---------- 可选：SignPath（开源免费，推荐）----------
+      # 需要 secrets: SIGNPATH_API_TOKEN，以及仓库变量 SIGNPATH_ORGANIZATION_ID / SIGNPATH_PROJECT_SLUG
+      - name: Upload unsigned artifacts
+        id: upload-artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned
+          path: dist/*.exe
+
+      - name: Submit SignPath signing request
+        if: ${{ secrets.SIGNPATH_API_TOKEN != '' }}
+        id: upload-unsigned
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          skip-decompress: false
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY || 'release-signing' }}
+          github-artifact-id: ${{ steps.upload-artifact.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed
+
+      # ---------- 可选：Azure Trusted Signing ----------
+      # 需要 secrets: AZURE_TENANT_ID / AZURE_CLIENT_ID / AZURE_CLIENT_SECRET
+      - name: Sign with Azure Trusted Signing
+        if: ${{ secrets.AZURE_CLIENT_ID != '' }}
+        uses: azure/trusted-signing-action@v0
+        with:
+          azure-tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          azure-client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          azure-client-secret: ${{ secrets.AZURE_CLIENT_SECRET }}
+          endpoint: ${{ vars.AZURE_TS_ENDPOINT }}
+          trusted-signing-account-name: ${{ vars.AZURE_TS_ACCOUNT }}
+          certificate-profile-name: ${{ vars.AZURE_TS_PROFILE }}
+          files-folder: dist
+          files-folder-filter: exe
+
+      - name: Checksums
+        shell: pwsh
+        run: |
+          Get-ChildItem dist -File | Where-Object { $_.Name -ne 'SHA256SUMS.txt' } | ForEach-Object {
+            $rel = $_.Name
+            $h = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
+            "$h  $rel"
+          } | Set-Content dist\SHA256SUMS.txt -Encoding ASCII
+          Get-Content dist\SHA256SUMS.txt
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ inputs.version }}
+          name: MbnSms Next ${{ inputs.version }}
+          draft: true
+          files: |
+            dist/MbnSmsNext.exe
+            dist/MbnSmsNext-*-Setup.exe
+            dist/SHA256SUMS.txt
+            MbnSmsNext-*-portable.zip
+          body: |
+            MbnSms Next ${{ inputs.version }}
+
+            未签名的构建可对照 `SHA256SUMS.txt` 校验：
+            ```powershell
+            Get-FileHash .\MbnSmsNext.exe -Algorithm SHA256
+            ```

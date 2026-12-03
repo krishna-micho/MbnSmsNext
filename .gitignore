@@ -1,0 +1,18 @@
+# build output
+build/
+dist/
+*.zip
+*.pfx
+*.cer
+*.p12
+cert/
+tools/signtool/
+tools/InnoSetup/
+tools/git/
+# local
+*.user
+*.log
+.vs/
+obj/
+bin/
+*.bak
