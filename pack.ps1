@@ -19,7 +19,7 @@ if (-not (Test-Path $exe)) { throw "missing $exe" }
 $out = Join-Path $root $OutDir
 New-Item -ItemType Directory -Path $out -Force | Out-Null
 # Only refresh our own outputs; keep installers produced by build-installer.ps1.
-foreach ($keep in @('MbnSmsNext.exe', 'LICENSE', 'THIRD-PARTY.md', 'README.md', 'SHA256SUMS.txt')) {
+foreach ($keep in @('MbnSmsNext.exe', 'LICENSE', 'THIRD-PARTY.md', 'README.md', 'README.zh-CN.md', 'README.ru-RU.md', 'CHANGELOG.md', 'SHA256SUMS.txt')) {
     $f = Join-Path $out $keep
     if (Test-Path $f) { Remove-Item $f -Force }
 }
@@ -33,6 +33,9 @@ Copy-Item $exe (Join-Path $out 'MbnSmsNext.exe')
 Copy-Item (Join-Path $root 'LICENSE') (Join-Path $out 'LICENSE')
 Copy-Item (Join-Path $root 'THIRD-PARTY.md') (Join-Path $out 'THIRD-PARTY.md')
 Copy-Item (Join-Path $root 'README.md') (Join-Path $out 'README.md')
+Copy-Item (Join-Path $root 'README.zh-CN.md') (Join-Path $out 'README.zh-CN.md')
+Copy-Item (Join-Path $root 'README.ru-RU.md') (Join-Path $out 'README.ru-RU.md')
+Copy-Item (Join-Path $root 'CHANGELOG.md') (Join-Path $out 'CHANGELOG.md')
 
 if ($WithLang) {
     # Optional external language packs: Lang\<code>.json next to the exe overrides built-in strings.
@@ -53,7 +56,14 @@ Write-Host ("checksums: " + $hashFile)
 
 $zip = Join-Path $root ($name + '-portable.zip')
 if (Test-Path $zip) { Remove-Item $zip -Force }
-Compress-Archive -Path (Join-Path $out '*') -DestinationPath $zip
+# Portable zip: runtime files only - the installer is a separate release asset.
+$zipItems = @()
+foreach ($n in @('MbnSmsNext.exe', 'LICENSE', 'THIRD-PARTY.md', 'README.md', 'README.zh-CN.md', 'README.ru-RU.md', 'CHANGELOG.md', 'SHA256SUMS.txt')) {
+    $f = Join-Path $out $n
+    if (Test-Path $f) { $zipItems += $f }
+}
+if (Test-Path (Join-Path $out 'Lang')) { $zipItems += (Join-Path $out 'Lang') }
+Compress-Archive -Path $zipItems -DestinationPath $zip
 Write-Host ("OK: " + $zip)
 Write-Host "files in package:"
 Get-ChildItem $out -Recurse -File | ForEach-Object { "  " + $_.FullName.Substring($out.Length + 1) + "  " + $_.Length }
