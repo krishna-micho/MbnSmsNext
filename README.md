@@ -36,6 +36,8 @@
 
 ## 许可证与致谢
 
+[MIT](LICENSE)（Copyright (c) 2026 Krishna Micho）。第三方组件、字体与灵感来源的完整说明见 [THIRD-PARTY.md](THIRD-PARTY.md)。
+
 本项目以 **MIT License** 发布，完整条款见 [LICENSE](LICENSE)。
 
 - 版权：`Copyright (c) 2026 Krishna Micho` — <https://github.com/krishna-micho>
