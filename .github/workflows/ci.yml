@@ -1,0 +1,86 @@
+name: ci
+
+# 每次推送/PR 都从零构建一次，证明仓库内容可以产出可运行的二进制。
+# 这条流水线不签名、不发版，只上传产物供核查。
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
+      - 'signpath/**'
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show toolchain
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $csc = 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+          if (-not (Test-Path $csc)) { throw "csc.exe not found" }
+          (& $csc /? | Select-Object -First 1)
+          "PowerShell $($PSVersionTable.PSVersion)"
+
+      - name: Build (csc, warnings-as-errors check)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          powershell -ExecutionPolicy Bypass -File .\build.ps1 -Clean
+          if ($LASTEXITCODE -ne 0) { throw "build.ps1 failed" }
+          $exe = Get-Item .\build\MbnSmsNext.exe
+          "built: {0:N0} bytes" -f $exe.Length
+          $vi = $exe.VersionInfo
+          "version: {0} / company: {1}" -f $vi.FileVersion, $vi.CompanyName
+
+      - name: Smoke test (starts, then exits)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $p = Start-Process .\build\MbnSmsNext.exe -PassThru
+          Start-Sleep -Seconds 6
+          if ($p.HasExited) { throw "process exited early with code $($p.ExitCode)" }
+          "process alive after 6s (pid $($p.Id))"
+          Stop-Process -Id $p.Id -Force
+          $log = Join-Path $env:APPDATA 'MbnSmsNext\logs\app.log'
+          if (Test-Path $log) { Get-Content $log -Tail 15 }
+
+      - name: Pack
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          powershell -ExecutionPolicy Bypass -File .\pack.ps1 -SkipBuild -WithLang
+          Get-ChildItem dist -File | ForEach-Object { "{0}  {1:N0} B" -f $_.Name, $_.Length }
+
+      - name: Installer (Inno Setup)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $iscc = @(
+            'C:\Program Files (x86)\Inno Setup 6\ISCC.exe',
+            'C:\Program Files\Inno Setup 6\ISCC.exe'
+          ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $iscc) { throw "Inno Setup 6 not found on this runner" }
+          "ISCC: $iscc"
+          powershell -ExecutionPolicy Bypass -File .\installer\build-installer.ps1 -SkipPack
+          Get-ChildItem dist -Filter '*Setup.exe' | ForEach-Object { "{0}  {1:N0} B" -f $_.Name, $_.Length }
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: MbnSmsNext-unsigned
+          path: |
+            dist/MbnSmsNext.exe
+            dist/*-Setup.exe
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
