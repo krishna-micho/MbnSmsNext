@@ -15,11 +15,11 @@
 | 界面 | 说明 |
 | --- | --- |
 | ![消息](docs/screenshots/01-messages.png) | 会话列表 + 气泡对话（浅色） |
-| ![深色](docs/screenshots/06-dark.png) | 深色主题下的会话视图 |
+| ![深色](docs/screenshots/08-dark.png) | 深色主题下的会话视图 |
 | ![联系人](docs/screenshots/02-contacts.png) | 联系人列表（含 CSV 导入导出） |
 | ![模板](docs/screenshots/03-templates.png) | 模板卡片 |
-| ![设备](docs/screenshots/04-device.png) | 设备信息与 USSD 执行 |
-| ![设置](docs/screenshots/05-settings.png) | 外观 / 消息 / 托盘 / 数据 / 关于 |
+| ![设备](docs/screenshots/06-device.png) | 设备信息与 USSD 执行 |
+| ![设置](docs/screenshots/07-settings.png) | 外观 / 消息 / 托盘 / 数据 / 关于 |
 
 ## 功能
 
