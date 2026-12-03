@@ -1,4 +1,11 @@
 # MbnSms Next
+[![ci](https://github.com/krishna-micho/MbnSmsNext/actions/workflows/ci.yml/badge.svg)](https://github.com/krishna-micho/MbnSmsNext/actions/workflows/ci.yml)
+[![release](https://img.shields.io/github/v/release/krishna-micho/MbnSmsNext?include_prereleases&sort=semver)](https://github.com/krishna-micho/MbnSmsNext/releases)
+[![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![platform](https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-lightgrey.svg)](#%E8%A6%81%E6%B1%82)
+
+**下载**：[安装版](https://github.com/krishna-micho/MbnSmsNext/releases/latest) · 便携版见 Release 附件 · 校验值 `SHA256SUMS.txt`
+
 
 面向 **Windows 10 / 11** 的桌面短信工具（移动宽带 SMS Toolkit）。界面按 Fluent / WinUI 风格重写，支持中英俄三语、深浅色主题、托盘常驻与开机自启。
 
