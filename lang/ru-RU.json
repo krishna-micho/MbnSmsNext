@@ -4,14 +4,12 @@
   "Lang.en-US": "English",
   "Lang.ru-RU": "Русский",
   "App.Tagline": "Инструмент SMS для мобильного широкополосного доступа",
-
   "Nav.Messages": "Сообщения",
   "Nav.Contacts": "Контакты",
   "Nav.Templates": "Шаблоны",
   "Nav.Device": "Устройство",
   "Nav.Settings": "Настройки",
   "Nav.NewMessage": "Новое сообщение",
-
   "Common.Cancel": "Отмена",
   "Common.Save": "Сохранить",
   "Common.Delete": "Удалить",
@@ -22,7 +20,6 @@
   "Common.Search": "Поиск",
   "Common.AllFiles": "Все файлы (*.*)|*.*",
   "Common.None": "Нет",
-
   "Msg.Title": "Сообщения",
   "Msg.Search": "Поиск диалогов или номеров",
   "Msg.EmptyTitle": "Сообщений пока нет",
@@ -48,14 +45,12 @@
   "Msg.You": "Я",
   "Msg.NoThreadsTitle": "Подходящих диалогов нет",
   "Msg.NoThreadsBody": "Попробуйте другое слово.",
-
   "Msg.Status.sending": "Отправляется",
   "Msg.Status.sent": "Отправлено",
   "Msg.Status.delivered": "Доставлено",
   "Msg.Status.failed": "Ошибка отправки",
   "Msg.Status.received": "Получено",
   "Msg.Status.read": "Прочитано",
-
   "Time.Today": "Сегодня",
   "Time.Yesterday": "Вчера",
   "Time.Week.0": "Воскресенье",
@@ -65,12 +60,10 @@
   "Time.Week.4": "Четверг",
   "Time.Week.5": "Пятница",
   "Time.Week.6": "Суббота",
-
   "Theme.Title": "Оформление",
   "Theme.System": "Как в системе",
   "Theme.Light": "Светлая",
   "Theme.Dark": "Тёмная",
-
   "Accent.blue": "Синий",
   "Accent.teal": "Бирюзовый",
   "Accent.green": "Зелёный",
@@ -78,13 +71,11 @@
   "Accent.magenta": "Пурпурный",
   "Accent.orange": "Оранжевый",
   "Accent.red": "Красный",
-
   "Signal.None": "Нет сигнала",
   "Signal.Weak": "Слабый",
   "Signal.Ok": "Средний",
   "Signal.Good": "Хороший",
   "Signal.Excellent": "Отличный",
-
   "Contacts.Title": "Контакты",
   "Contacts.Search": "Поиск контактов",
   "Contacts.New": "Новый контакт",
@@ -107,7 +98,6 @@
   "Contacts.DeleteTitle": "Удалить контакт",
   "Contacts.DeleteBody": "Удалить «{0}»?",
   "Contacts.FromMessage": "Написать",
-
   "Templates.Title": "Шаблоны",
   "Templates.New": "Новый шаблон",
   "Templates.Edit": "Изменить шаблон",
@@ -120,7 +110,6 @@
   "Templates.DeleteTitle": "Удалить шаблон",
   "Templates.DeleteBody": "Удалить шаблон «{0}»?",
   "Templates.Hint": "Поддерживаются подстановки вида {name} и {date} — замените их после вставки.",
-
   "Device.Title": "Устройство",
   "Device.Subtitle": "Состояние модема и SIM-карты",
   "Device.Info": "Сведения об устройстве",
@@ -158,7 +147,6 @@
   "Device.UssdSample.Balance": "Баланс: {0}, остаток трафика: {1}.",
   "Device.UssdSample.Data": "Израсходовано {0} за месяц, осталось {1}.",
   "Device.UssdSample.Generic": "(демо-режим) {0} выполнено без реальной сети.",
-
   "Settings.Title": "Настройки",
   "Settings.Subtitle": "Оформление, уведомления, трей и данные",
   "Settings.Appearance": "Оформление",
@@ -202,13 +190,11 @@
   "Settings.ResetTitle": "Сбросить настройки",
   "Settings.ResetBody": "Оформление, язык и настройки сообщений вернутся к значениям по умолчанию. Сообщения сохранятся.",
   "Settings.Defaults": "Настройки сброшены",
-
   "Tray.Show": "Показать окно",
   "Tray.Exit": "Выход",
   "Tray.Minimized": "Свёрнуто в трей",
   "Tray.MinimizedBody": "Приложение работает в фоне — щёлкните значок в трее, чтобы открыть его.",
   "Tray.Tooltip": "MbnSms Next",
-
   "Notify.NewMessage": "Новое сообщение",
   "Err.Title": "Что-то пошло не так",
   "Ussd.Demo": "Демо-режим",
@@ -257,5 +243,21 @@
   "Settings.LogHint": "Записывать полные номера и текст сообщений; включайте только для диагностики",
   "Settings.AboutRepo": "https://github.com/krishna-micho",
   "Settings.AboutCredit": "Вдохновлено Mobile Broadband SMS Toolkit (awx.black-it.eu); независимая реализация, код не заимствован.",
-  "Settings.AboutLicense": "MIT License"
+  "Settings.AboutLicense": "MIT License",
+  "Msg.Select": "Выбрать",
+  "Msg.SelectDone": "Готово",
+  "Msg.SelectAll": "Все",
+  "Msg.SelectNone": "Ничего",
+  "Msg.BatchCount": "Выбрано: {0}",
+  "Msg.BatchRead": "Прочитано",
+  "Msg.BatchStar": "В избранное",
+  "Msg.BatchUnstar": "Убрать из избранного",
+  "Msg.BatchMute": "Без звука",
+  "Msg.BatchUnmute": "Со звуком",
+  "Msg.BatchDelete": "Удалить",
+  "Msg.BatchDeleteTitle": "Удаление диалогов",
+  "Msg.BatchDeleteBody": "Будет удалено диалогов: {0}, вместе со всеми сообщениями. Действие необратимо.",
+  "Msg.BatchDone": "Обновлено диалогов: {0}",
+  "Msg.HoverStar": "В избранное",
+  "Msg.HoverDelete": "Удалить диалог"
 }

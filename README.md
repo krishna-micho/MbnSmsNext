@@ -22,7 +22,7 @@ A desktop SMS client for **Windows 10 / 11** that talks to the mobile-broadband 
 
 | Area | What it does |
 | --- | --- |
-| Conversations | Conversation list + bubble thread, grouped by day, unread badges, pin / mute / delete / mark all read, filter box, live character and SMS-part counter (70 chars per part), per-message state (sending / sent / failed) |
+| Conversations | Conversation list + bubble thread, grouped by day, unread badges, pin / mute / delete / mark all read, filter box, live character and SMS-part counter (70 chars per part), per-message state (sending / sent / failed). Cards show a star at the left edge and a delete button at the right edge on hover, and the header has a `Select` mode for batch actions (read / star / mute / delete) |
 | New message | Separate dialog, recipient field with contact suggestions, multi-line body, insert a template with one click |
 | Contacts | Create, edit, delete, search by name / number / group / note, CSV import and export (both the 7-column MbnSms layout and the common 4-column layout), start a conversation straight from a contact |
 | Templates | Card-based library of frequent replies, inserted into the composer |

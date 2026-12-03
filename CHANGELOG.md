@@ -6,6 +6,23 @@ All notable changes to MbnSms Next are recorded here. The format follows
 
 [English](CHANGELOG.md) · [简体中文](CHANGELOG.zh-CN.md)
 
+## [2.0.7] — 2026-12-03
+
+### Added
+
+- **Hover actions on conversation cards** — moving the pointer to the left edge of a card
+  reveals a star toggle (pin / unpin that conversation), and the right edge reveals a delete
+  button. Both act immediately and never open the conversation by accident.
+- **Multi-select in the conversation list** — the header gains a `Select` toggle. In select mode
+  every card shows a check circle, clicking a card picks it instead of opening it, and a bar at the
+  bottom of the list offers `Select all` / `Clear` plus batch actions: mark read, star, mute,
+  delete (with a confirmation that names the count).
+- New strings in Simplified Chinese, English and Russian for the batch bar and hover tooltips.
+
+### Changed
+
+- Conversation hover buttons are painted above the card content and only occupy the 50 px
+  hot zones at either edge, so the middle of a card stays a normal click target.
 ## [2.0.6] — 2026-12-03
 
 First public release. Everything below describes the state of the program at

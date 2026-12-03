@@ -44,6 +44,21 @@ namespace MbnSmsNext
         private readonly TextBlock _searchTitle;
         private readonly TextBlock _searchCount;
 
+        private readonly Button _selectBtn;
+        private readonly TextBlock _selectText;
+        private readonly Border _batchBar;
+        private readonly TextBlock _batchCount;
+        private readonly TextBlock _batchAllText;
+        private readonly TextBlock _batchCancelText;
+        private readonly TextBlock _batchReadText;
+        private readonly TextBlock _batchStarText;
+        private readonly TextBlock _batchMuteText;
+        private readonly TextBlock _batchDeleteText;
+        private bool _selecting;
+        private bool _suppressOpen;
+        private Thread _hovered;
+        private const double HoverZone = 50;
+
         public MessagesPage(Shell shell)
         {
             _shell = shell;
@@ -73,11 +88,24 @@ namespace MbnSmsNext
             _searchList = (ListBox)_root.FindName("SearchList");
             _searchTitle = (TextBlock)_root.FindName("SearchTitle");
             _searchCount = (TextBlock)_root.FindName("SearchCount");
+            _selectBtn = (Button)_root.FindName("SelectBtn");
+            _selectText = (TextBlock)_root.FindName("SelectText");
+            _batchBar = (Border)_root.FindName("BatchBar");
+            _batchCount = (TextBlock)_root.FindName("BatchCount");
+            _batchAllText = (TextBlock)_root.FindName("BatchAllText");
+            _batchCancelText = (TextBlock)_root.FindName("BatchCancelText");
+            _batchReadText = (TextBlock)_root.FindName("BatchReadText");
+            _batchStarText = (TextBlock)_root.FindName("BatchStarText");
+            _batchMuteText = (TextBlock)_root.FindName("BatchMuteText");
+            _batchDeleteText = (TextBlock)_root.FindName("BatchDeleteText");
 
             _view = new ListCollectionView(Store.Current.Threads);
             _view.Filter = FilterThread;
             _threadList.ItemsSource = _view;
             _threadList.SelectionChanged += OnThreadSelected;
+            _threadList.PreviewMouseMove += OnThreadHover;
+            _threadList.MouseLeave += delegate { ClearHover(); };
+            _threadList.AddHandler(Button.ClickEvent, new RoutedEventHandler(OnItemButtonClick));
 
             _search.TextChanged += delegate
             {
@@ -102,6 +130,14 @@ namespace MbnSmsNext
             };
             _templateBtn.Click += delegate { ShowTemplates(); };
             _emptyComposeBtn.Click += delegate { BeginNewMessage(); };
+
+            _selectBtn.Click += delegate { ToggleSelectMode(); };
+            ((Button)_root.FindName("BatchCancel")).Click += delegate { ToggleSelectMode(); };
+            ((Button)_root.FindName("BatchAllBtn")).Click += delegate { ToggleSelectAll(); };
+            ((Button)_root.FindName("BatchReadBtn")).Click += delegate { BatchMarkRead(); };
+            ((Button)_root.FindName("BatchStarBtn")).Click += delegate { BatchStar(); };
+            ((Button)_root.FindName("BatchMuteBtn")).Click += delegate { BatchMute(); };
+            ((Button)_root.FindName("BatchDeleteBtn")).Click += delegate { BatchDelete(); };
 
             Store.Current.DataChanged += OnDataChanged;
             Store.Current.MessageAdded += OnMessageAdded;
@@ -145,6 +181,13 @@ namespace MbnSmsNext
             _placeholder.Text = Loc.T("Msg.ComposePlaceholder");
             _search.Tag = Loc.T("Msg.Search");
             _markAllBtn.ToolTip = Loc.T("Msg.MarkAllRead");
+            _batchAllText.Text = Loc.T("Msg.SelectAll");
+            _batchCancelText.Text = Loc.T("Common.Cancel");
+            _batchReadText.Text = Loc.T("Msg.BatchRead");
+            _batchStarText.Text = Loc.T("Msg.BatchStar");
+            _batchMuteText.Text = Loc.T("Msg.BatchMute");
+            _batchDeleteText.Text = Loc.T("Msg.BatchDelete");
+            _selectText.Text = Loc.T(_selecting ? "Msg.SelectDone" : "Msg.Select");
             _pinBtn.ToolTip = Loc.T("Msg.Pin");
             _muteBtn.ToolTip = Loc.T("Msg.Mute");
             ((Button)_root.FindName("DeleteBtn")).ToolTip = Loc.T("Msg.Delete");
@@ -204,8 +247,247 @@ namespace MbnSmsNext
         {
             Thread t = _threadList.SelectedItem as Thread;
             if (t == null) return;
+            if (_suppressOpen)
+            {
+                _suppressOpen = false;
+                _threadList.SelectedItem = null;
+                return;
+            }
+            if (_selecting)
+            {
+                t.Picked = !t.Picked;
+                _threadList.SelectedItem = null;
+                UpdateBatchCount();
+                return;
+            }
             ShowThread(t);
         }
+
+        // ------------------------------------------------- list hover actions
+        private void OnThreadHover(object sender, MouseEventArgs e)
+        {
+            if (_selecting) { ClearHover(); return; }
+            ListBoxItem item = Hit<ListBoxItem>(e.OriginalSource as DependencyObject);
+            Thread t = item == null ? null : item.DataContext as Thread;
+            if (t == null) { ClearHover(); return; }
+            if (_hovered != null && !ReferenceEquals(_hovered, t))
+            {
+                _hovered.HoverLeft = false;
+                _hovered.HoverRight = false;
+            }
+            _hovered = t;
+            Point p = e.GetPosition(item);
+            double w = item.ActualWidth;
+            t.HoverLeft = p.X <= HoverZone;
+            t.HoverRight = w > 0 && p.X >= w - HoverZone;
+        }
+
+#if DEBUG
+        // 仅供界面自测：--ui-hover / --ui-select
+        public void DebugHoverFirst(bool left)
+        {
+            List<Thread> all = VisibleThreads();
+            Log.Info("ui-demo hover: threads=" + all.Count + " left=" + left);
+            if (all.Count == 0) return;
+            for (int i = 0; i < all.Count; i++) { all[i].HoverLeft = false; all[i].HoverRight = false; }
+            if (left) all[0].HoverLeft = true; else all[0].HoverRight = true;
+            Log.Info("ui-demo hover set " + all[0].Number + " L=" + all[0].HoverLeft + " R=" + all[0].HoverRight);
+            _root.Dispatcher.BeginInvoke(new Action(delegate
+            {
+                ListBoxItem item = _threadList.ItemContainerGenerator.ContainerFromIndex(0) as ListBoxItem;
+                if (item == null) { Log.Info("ui-demo: 容器为空"); return; }
+                ContentPresenter cp = FindDescendant<ContentPresenter>(item);
+                Button star = cp == null ? null : cp.ContentTemplate.FindName("HoverStar", cp) as Button;
+                Button del = cp == null ? null : cp.ContentTemplate.FindName("HoverDelete", cp) as Button;
+                Log.Info("ui-demo: item=" + item.ActualWidth + " star=" + (star == null ? "null" : star.Visibility.ToString())
+                    + " del=" + (del == null ? "null" : del.Visibility.ToString()));
+            }), DispatcherPriority.Loaded);
+        }
+
+        public void DebugSelectMode(int picked)
+        {
+            if (!_selecting) ToggleSelectMode();
+            List<Thread> all = VisibleThreads();
+            for (int i = 0; i < all.Count && i < picked; i++) all[i].Picked = true;
+            UpdateBatchCount();
+        }
+#endif
+
+        private void ClearHover()
+        {
+            if (_hovered == null) return;
+            _hovered.HoverLeft = false;
+            _hovered.HoverRight = false;
+            _hovered = null;
+        }
+
+        private void OnItemButtonClick(object sender, RoutedEventArgs e)
+        {
+            Button btn = e.OriginalSource as Button;
+            if (btn == null) return;
+            Thread t = btn.DataContext as Thread;
+            if (t == null) return;
+            e.Handled = true;
+            _suppressOpen = true;
+            _threadList.SelectedItem = null;
+            if (btn.Name == "HoverStar") { StarThread(t); }
+            else if (btn.Name == "HoverDelete") { DeleteThread(t); }
+            ClearHover();
+        }
+
+        private void StarThread(Thread t)
+        {
+            if (t == null) return;
+            t.Pinned = !t.Pinned;
+            Store.Current.SortThreads();
+            _view.Refresh();
+            _shell.Toast(t.DisplayName, Loc.T(t.Pinned ? "Msg.Pin" : "Msg.Unpin"), DialogKind.Info);
+        }
+
+        private void DeleteThread(Thread t)
+        {
+            if (t == null) return;
+            if (!Dialogs.Confirm(_shell.Win, Loc.T("Msg.DeleteTitle"),
+                    Loc.F("Msg.DeleteBody", t.DisplayName), Loc.T("Common.Delete"), true))
+                return;
+            if (ReferenceEquals(t, _current))
+            {
+                _current = null;
+                _messages.ItemsSource = null;
+                UpdateEmptyState();
+            }
+            Store.Current.DeleteThread(t);
+            _view.Refresh();
+            _shell.UpdateBadges();
+        }
+
+        // ------------------------------------------------------ select mode
+        private void ToggleSelectMode()
+        {
+            _selecting = !_selecting;
+            if (!_selecting) ClearHover();
+            _batchBar.Visibility = _selecting ? Visibility.Visible : Visibility.Collapsed;
+            _selectText.Text = Loc.T(_selecting ? "Msg.SelectDone" : "Msg.Select");
+            foreach (object o in _view)
+            {
+                Thread t = o as Thread;
+                if (t == null) continue;
+                t.ShowPick = _selecting;
+                t.Picked = false;
+                t.HoverLeft = false;
+                t.HoverRight = false;
+            }
+            if (_selecting)
+            {
+                _suppressOpen = true;
+                _threadList.SelectedItem = null;
+                _suppressOpen = false;
+            }
+            UpdateBatchCount();
+        }
+
+        private void ToggleSelectAll()
+        {
+            List<Thread> all = VisibleThreads();
+            bool allPicked = all.Count > 0;
+            for (int i = 0; i < all.Count; i++) { if (!all[i].Picked) { allPicked = false; break; } }
+            for (int i = 0; i < all.Count; i++) all[i].Picked = !allPicked;
+            UpdateBatchCount();
+        }
+
+        private List<Thread> VisibleThreads()
+        {
+            List<Thread> list = new List<Thread>();
+            foreach (object o in _view)
+            {
+                Thread t = o as Thread;
+                if (t != null) list.Add(t);
+            }
+            return list;
+        }
+
+        private List<Thread> PickedThreads()
+        {
+            List<Thread> list = new List<Thread>();
+            foreach (object o in _view)
+            {
+                Thread t = o as Thread;
+                if (t != null && t.Picked) list.Add(t);
+            }
+            return list;
+        }
+
+        private void UpdateBatchCount()
+        {
+            if (!_selecting) return;
+            int n = PickedThreads().Count;
+            _batchCount.Text = Loc.F("Msg.BatchCount", n);
+            List<Thread> all = VisibleThreads();
+            bool allPicked = all.Count > 0 && n == all.Count;
+            _batchAllText.Text = Loc.T(allPicked ? "Msg.SelectNone" : "Msg.SelectAll");
+        }
+
+        private void BatchMarkRead()
+        {
+            List<Thread> picked = PickedThreads();
+            if (picked.Count == 0) return;
+            for (int i = 0; i < picked.Count; i++) Store.Current.MarkRead(picked[i]);
+            _view.Refresh();
+            _shell.UpdateBadges();
+            _shell.Toast(Loc.T("Msg.BatchRead"), Loc.F("Msg.BatchDone", picked.Count), DialogKind.Success);
+            UpdateBatchCount();
+        }
+
+        private void BatchStar()
+        {
+            List<Thread> picked = PickedThreads();
+            if (picked.Count == 0) return;
+            bool anyUnstarred = false;
+            for (int i = 0; i < picked.Count; i++) { if (!picked[i].Pinned) { anyUnstarred = true; break; } }
+            for (int i = 0; i < picked.Count; i++) picked[i].Pinned = anyUnstarred;
+            Store.Current.SortThreads();
+            _view.Refresh();
+            _shell.Toast(Loc.T(anyUnstarred ? "Msg.BatchStar" : "Msg.BatchUnstar"),
+                Loc.F("Msg.BatchDone", picked.Count), DialogKind.Info);
+            UpdateBatchCount();
+        }
+
+        private void BatchMute()
+        {
+            List<Thread> picked = PickedThreads();
+            if (picked.Count == 0) return;
+            bool anyUnmuted = false;
+            for (int i = 0; i < picked.Count; i++) { if (!picked[i].Muted) { anyUnmuted = true; break; } }
+            for (int i = 0; i < picked.Count; i++) picked[i].Muted = anyUnmuted;
+            _view.Refresh();
+            _shell.Toast(Loc.T(anyUnmuted ? "Msg.BatchMute" : "Msg.BatchUnmute"),
+                Loc.F("Msg.BatchDone", picked.Count), DialogKind.Info);
+            UpdateBatchCount();
+        }
+
+        private void BatchDelete()
+        {
+            List<Thread> picked = PickedThreads();
+            if (picked.Count == 0) return;
+            if (!Dialogs.Confirm(_shell.Win, Loc.T("Msg.BatchDeleteTitle"),
+                    Loc.F("Msg.BatchDeleteBody", picked.Count), Loc.T("Common.Delete"), true))
+                return;
+            for (int i = 0; i < picked.Count; i++)
+            {
+                if (ReferenceEquals(picked[i], _current))
+                {
+                    _current = null;
+                    _messages.ItemsSource = null;
+                }
+                Store.Current.DeleteThread(picked[i]);
+            }
+            UpdateEmptyState();
+            _view.Refresh();
+            _shell.UpdateBadges();
+            ToggleSelectMode();
+            _shell.Toast(Loc.T("Msg.BatchDelete"), Loc.F("Msg.BatchDone", picked.Count), DialogKind.Success);
+        }
+
 
         public void SelectThread(Thread t)
         {
@@ -432,6 +714,22 @@ namespace MbnSmsNext
             while (d != null && !(d is T)) d = VisualTreeHelper.GetParent(d);
             return d as T;
         }
+
+#if DEBUG
+        private static T FindDescendant<T>(DependencyObject start) where T : DependencyObject
+        {
+            if (start == null) return null;
+            int n = VisualTreeHelper.GetChildrenCount(start);
+            for (int i = 0; i < n; i++)
+            {
+                DependencyObject c = VisualTreeHelper.GetChild(start, i);
+                if (c is T) return c as T;
+                T r = FindDescendant<T>(c);
+                if (r != null) return r;
+            }
+            return null;
+        }
+#endif
 
         private SmsMessage MessageAt(Point point)
         {

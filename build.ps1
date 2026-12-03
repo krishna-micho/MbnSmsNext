@@ -9,7 +9,8 @@ param(
     [string] $Configuration = 'Release',
     [switch] $Clean,
     [switch] $Run,
-    [switch] $SkipIcon
+    [switch] $SkipIcon,
+    [switch] $DebugUi
 )
 
 $ErrorActionPreference = 'Stop'
@@ -84,6 +85,7 @@ $rsp.Add('/warn:4')
 $rsp.Add('/nowarn:1591,0618')
 $rsp.Add('/define:TRACE')
 if ($Configuration -eq 'Release') { $rsp.Add('/define:RELEASE') }
+if ($DebugUi) { $rsp.Add('/define:DEBUG') }
 $rsp.Add('/out:"' + $exe + '"')
 if (Test-Path $ico) { $rsp.Add('/win32icon:"' + $ico + '"') }
 if (Test-Path $manifest) { $rsp.Add('/win32manifest:"' + $manifest + '"') }

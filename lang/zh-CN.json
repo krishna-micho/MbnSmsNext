@@ -4,14 +4,12 @@
   "Lang.en-US": "English",
   "Lang.ru-RU": "Русский",
   "App.Tagline": "移动宽带短信工具",
-
   "Nav.Messages": "消息",
   "Nav.Contacts": "联系人",
   "Nav.Templates": "模板",
   "Nav.Device": "设备",
   "Nav.Settings": "设置",
   "Nav.NewMessage": "新建消息",
-
   "Common.Cancel": "取消",
   "Common.Save": "保存",
   "Common.Delete": "删除",
@@ -22,7 +20,6 @@
   "Common.Search": "搜索",
   "Common.AllFiles": "所有文件 (*.*)|*.*",
   "Common.None": "无",
-
   "Msg.Title": "消息",
   "Msg.Search": "搜索会话或号码",
   "Msg.EmptyTitle": "还没有消息",
@@ -48,14 +45,12 @@
   "Msg.You": "我",
   "Msg.NoThreadsTitle": "没有匹配的会话",
   "Msg.NoThreadsBody": "换个关键词试试。",
-
   "Msg.Status.sending": "发送中",
   "Msg.Status.sent": "已发送",
   "Msg.Status.delivered": "已送达",
   "Msg.Status.failed": "发送失败",
   "Msg.Status.received": "已接收",
   "Msg.Status.read": "已读",
-
   "Time.Today": "今天",
   "Time.Yesterday": "昨天",
   "Time.Week.0": "周日",
@@ -65,12 +60,10 @@
   "Time.Week.4": "周四",
   "Time.Week.5": "周五",
   "Time.Week.6": "周六",
-
   "Theme.Title": "外观主题",
   "Theme.System": "跟随系统",
   "Theme.Light": "浅色",
   "Theme.Dark": "深色",
-
   "Accent.blue": "蓝色",
   "Accent.teal": "青色",
   "Accent.green": "绿色",
@@ -78,13 +71,11 @@
   "Accent.magenta": "品红",
   "Accent.orange": "橙色",
   "Accent.red": "红色",
-
   "Signal.None": "无信号",
   "Signal.Weak": "信号弱",
   "Signal.Ok": "信号一般",
   "Signal.Good": "信号良好",
   "Signal.Excellent": "信号极佳",
-
   "Contacts.Title": "联系人",
   "Contacts.Search": "搜索联系人",
   "Contacts.New": "新建联系人",
@@ -107,7 +98,6 @@
   "Contacts.DeleteTitle": "删除联系人",
   "Contacts.DeleteBody": "确定删除“{0}”？",
   "Contacts.FromMessage": "发短信",
-
   "Templates.Title": "模板",
   "Templates.New": "新建模板",
   "Templates.Edit": "编辑模板",
@@ -120,7 +110,6 @@
   "Templates.DeleteTitle": "删除模板",
   "Templates.DeleteBody": "确定删除模板“{0}”？",
   "Templates.Hint": "支持 {name}、{date} 等占位符，插入后按需替换。",
-
   "Device.Title": "设备",
   "Device.Subtitle": "查看移动宽带设备与 SIM 卡状态",
   "Device.Info": "设备信息",
@@ -158,7 +147,6 @@
   "Device.UssdSample.Balance": "账户余额：{0} 元，剩余流量：{1}。",
   "Device.UssdSample.Data": "本月已用流量 {0}，剩余 {1}。",
   "Device.UssdSample.Generic": "（演示模式）已执行 {0}，未连接真实网络。",
-
   "Settings.Title": "设置",
   "Settings.Subtitle": "外观、通知、托盘与数据管理",
   "Settings.Appearance": "外观",
@@ -202,13 +190,11 @@
   "Settings.ResetTitle": "恢复默认设置",
   "Settings.ResetBody": "外观、语言与消息设置将恢复为默认值，消息记录不受影响。",
   "Settings.Defaults": "已恢复默认设置",
-
   "Tray.Show": "显示主窗口",
   "Tray.Exit": "退出",
   "Tray.Minimized": "已最小化到托盘",
   "Tray.MinimizedBody": "应用仍在后台运行，点击托盘图标可以重新打开。",
   "Tray.Tooltip": "MbnSms Next",
-
   "Notify.NewMessage": "新消息",
   "Err.Title": "出错了",
   "Ussd.Demo": "演示模式",
@@ -257,5 +243,21 @@
   "Settings.LogHint": "记录完整号码与短信正文到日志，仅在排查问题时打开",
   "Settings.AboutRepo": "https://github.com/krishna-micho",
   "Settings.AboutCredit": "灵感来自 Mobile Broadband SMS Toolkit (awx.black-it.eu)，独立实现，未复用其代码。",
-  "Settings.AboutLicense": "MIT License"
+  "Settings.AboutLicense": "MIT License",
+  "Msg.Select": "选择",
+  "Msg.SelectDone": "完成",
+  "Msg.SelectAll": "全选",
+  "Msg.SelectNone": "取消全选",
+  "Msg.BatchCount": "已选 {0} 个会话",
+  "Msg.BatchRead": "标为已读",
+  "Msg.BatchStar": "星标",
+  "Msg.BatchUnstar": "取消星标",
+  "Msg.BatchMute": "静音",
+  "Msg.BatchUnmute": "取消静音",
+  "Msg.BatchDelete": "删除",
+  "Msg.BatchDeleteTitle": "删除多个会话",
+  "Msg.BatchDeleteBody": "将删除 {0} 个会话及其全部消息，此操作不可恢复。",
+  "Msg.BatchDone": "已处理 {0} 个会话",
+  "Msg.HoverStar": "星标会话",
+  "Msg.HoverDelete": "删除会话"
 }

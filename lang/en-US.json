@@ -4,14 +4,12 @@
   "Lang.en-US": "English",
   "Lang.ru-RU": "Русский",
   "App.Tagline": "Mobile broadband SMS toolkit",
-
   "Nav.Messages": "Messages",
   "Nav.Contacts": "Contacts",
   "Nav.Templates": "Templates",
   "Nav.Device": "Device",
   "Nav.Settings": "Settings",
   "Nav.NewMessage": "New message",
-
   "Common.Cancel": "Cancel",
   "Common.Save": "Save",
   "Common.Delete": "Delete",
@@ -22,7 +20,6 @@
   "Common.Search": "Search",
   "Common.AllFiles": "All files (*.*)|*.*",
   "Common.None": "None",
-
   "Msg.Title": "Messages",
   "Msg.Search": "Search conversations or numbers",
   "Msg.EmptyTitle": "No messages yet",
@@ -48,14 +45,12 @@
   "Msg.You": "Me",
   "Msg.NoThreadsTitle": "No matching conversations",
   "Msg.NoThreadsBody": "Try a different keyword.",
-
   "Msg.Status.sending": "Sending",
   "Msg.Status.sent": "Sent",
   "Msg.Status.delivered": "Delivered",
   "Msg.Status.failed": "Failed",
   "Msg.Status.received": "Received",
   "Msg.Status.read": "Read",
-
   "Time.Today": "Today",
   "Time.Yesterday": "Yesterday",
   "Time.Week.0": "Sunday",
@@ -65,12 +60,10 @@
   "Time.Week.4": "Thursday",
   "Time.Week.5": "Friday",
   "Time.Week.6": "Saturday",
-
   "Theme.Title": "Appearance",
   "Theme.System": "System",
   "Theme.Light": "Light",
   "Theme.Dark": "Dark",
-
   "Accent.blue": "Blue",
   "Accent.teal": "Teal",
   "Accent.green": "Green",
@@ -78,13 +71,11 @@
   "Accent.magenta": "Magenta",
   "Accent.orange": "Orange",
   "Accent.red": "Red",
-
   "Signal.None": "No signal",
   "Signal.Weak": "Weak",
   "Signal.Ok": "Fair",
   "Signal.Good": "Good",
   "Signal.Excellent": "Excellent",
-
   "Contacts.Title": "Contacts",
   "Contacts.Search": "Search contacts",
   "Contacts.New": "New contact",
@@ -107,7 +98,6 @@
   "Contacts.DeleteTitle": "Delete contact",
   "Contacts.DeleteBody": "Delete \"{0}\"?",
   "Contacts.FromMessage": "Message",
-
   "Templates.Title": "Templates",
   "Templates.New": "New template",
   "Templates.Edit": "Edit template",
@@ -120,7 +110,6 @@
   "Templates.DeleteTitle": "Delete template",
   "Templates.DeleteBody": "Delete template \"{0}\"?",
   "Templates.Hint": "Placeholders such as {name} or {date} are supported — replace them after inserting.",
-
   "Device.Title": "Device",
   "Device.Subtitle": "Mobile broadband device and SIM status",
   "Device.Info": "Device information",
@@ -158,7 +147,6 @@
   "Device.UssdSample.Balance": "Balance: {0}, remaining data: {1}.",
   "Device.UssdSample.Data": "Used {0} this month, {1} left.",
   "Device.UssdSample.Generic": "(demo mode) {0} executed without a real network.",
-
   "Settings.Title": "Settings",
   "Settings.Subtitle": "Appearance, notifications, tray and data",
   "Settings.Appearance": "Appearance",
@@ -202,13 +190,11 @@
   "Settings.ResetTitle": "Restore defaults",
   "Settings.ResetBody": "Appearance, language and messaging settings go back to defaults. Messages are kept.",
   "Settings.Defaults": "Defaults restored",
-
   "Tray.Show": "Show window",
   "Tray.Exit": "Exit",
   "Tray.Minimized": "Minimized to tray",
   "Tray.MinimizedBody": "The app keeps running — click the tray icon to reopen it.",
   "Tray.Tooltip": "MbnSms Next",
-
   "Notify.NewMessage": "New message",
   "Err.Title": "Something went wrong",
   "Ussd.Demo": "Demo mode",
@@ -257,5 +243,21 @@
   "Settings.LogHint": "Write full numbers and message bodies to the log; enable only when troubleshooting",
   "Settings.AboutRepo": "https://github.com/krishna-micho",
   "Settings.AboutCredit": "Inspired by Mobile Broadband SMS Toolkit (awx.black-it.eu); independent implementation, no code reused.",
-  "Settings.AboutLicense": "MIT License"
+  "Settings.AboutLicense": "MIT License",
+  "Msg.Select": "Select",
+  "Msg.SelectDone": "Done",
+  "Msg.SelectAll": "Select all",
+  "Msg.SelectNone": "None",
+  "Msg.BatchCount": "{0} selected",
+  "Msg.BatchRead": "Mark read",
+  "Msg.BatchStar": "Star",
+  "Msg.BatchUnstar": "Unstar",
+  "Msg.BatchMute": "Mute",
+  "Msg.BatchUnmute": "Unmute",
+  "Msg.BatchDelete": "Delete",
+  "Msg.BatchDeleteTitle": "Delete conversations",
+  "Msg.BatchDeleteBody": "This will delete {0} conversations and all their messages. This cannot be undone.",
+  "Msg.BatchDone": "{0} conversations updated",
+  "Msg.HoverStar": "Star conversation",
+  "Msg.HoverDelete": "Delete conversation"
 }
