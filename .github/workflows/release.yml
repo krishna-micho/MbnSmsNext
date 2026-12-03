@@ -51,7 +51,7 @@ jobs:
           path: dist/*.exe
 
       - name: Submit SignPath signing request
-        if: ${{ secrets.SIGNPATH_API_TOKEN != '' }}
+        if: ${{ vars.SIGNPATH_PROJECT_SLUG != '' }}
         id: upload-unsigned
         uses: signpath/github-action-submit-signing-request@v3
         with:
@@ -67,7 +67,7 @@ jobs:
       # ---------- 可选：Azure Trusted Signing ----------
       # 需要 secrets: AZURE_TENANT_ID / AZURE_CLIENT_ID / AZURE_CLIENT_SECRET
       - name: Sign with Azure Trusted Signing
-        if: ${{ secrets.AZURE_CLIENT_ID != '' }}
+        if: ${{ vars.AZURE_TS_ACCOUNT != '' }}
         uses: azure/trusted-signing-action@v0
         with:
           azure-tenant-id: ${{ secrets.AZURE_TENANT_ID }}
