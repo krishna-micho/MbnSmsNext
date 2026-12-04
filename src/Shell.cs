@@ -84,6 +84,7 @@ namespace MbnSmsNext
             Current = this;
             Win = Ui.Load<Window>("ui/Shell.xaml");
             Win.Title = AppEnv.AppName;
+            ApplyFlowDirection();
 
             _nav = (ListBox)Win.FindName("Nav");
             _pageHost = (ContentControl)Win.FindName("PageHost");
@@ -209,6 +210,7 @@ namespace MbnSmsNext
 
         public void OnThemeOrLanguageChanged()
         {
+            ApplyFlowDirection();
             ApplyTexts();
             foreach (System.Collections.Generic.KeyValuePair<string, IShellPage> kv in _pages)
             {
@@ -218,6 +220,18 @@ namespace MbnSmsNext
             UpdateBadges();
             Transport.Current.Refresh();
             UpdateDeviceCard(Transport.Current.Device);
+        }
+        /// <summary>Arabic reads right to left; every other language stays left to right.</summary>
+        private void ApplyFlowDirection()
+        {
+            FlowDirection dir = Loc.Current.IsRtl ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+            FrameworkElement root = Win.Content as FrameworkElement;
+            if (root == null) return;
+            if (root.FlowDirection != dir) root.FlowDirection = dir;
+            // Keep phone numbers, counters and dates in European digits even in Arabic.
+            System.Windows.Media.NumberSubstitution.SetSubstitution(root,
+                dir == FlowDirection.RightToLeft ? System.Windows.Media.NumberSubstitutionMethod.European
+                                                 : System.Windows.Media.NumberSubstitutionMethod.Context);
         }
         public void ToggleMaximize()
         {
@@ -378,7 +392,7 @@ namespace MbnSmsNext
             _device = d;
             if (d == null) return;
             string name = string.IsNullOrEmpty(d.Manufacturer) ? Loc.T("Device.Unknown") : d.Manufacturer;
-            _deviceName.Text = string.IsNullOrEmpty(d.Name) ? name : d.Name;
+            _deviceName.Text = Fmt.Isolate(string.IsNullOrEmpty(d.Name) ? name : d.Name);
             string state = d.Demo ? Loc.T("Device.DemoMode")
                 : d.Connected ? (string.IsNullOrEmpty(d.OperatorName) ? Loc.T("Device.Ready") : d.OperatorName)
                 : Loc.T("Device.NoDevice");

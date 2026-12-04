@@ -68,7 +68,15 @@ $resources = @(
     @{ Path = 'src\ui\Settings.xaml'; Name = 'ui/Settings.xaml' },
     @{ Path = 'lang\zh-CN.json'; Name = 'lang.zh-CN.json' },
     @{ Path = 'lang\en-US.json'; Name = 'lang.en-US.json' },
-    @{ Path = 'lang\ru-RU.json'; Name = 'lang.ru-RU.json' }
+    @{ Path = 'lang\ru-RU.json'; Name = 'lang.ru-RU.json' },
+    @{ Path = 'lang\fr-FR.json'; Name = 'lang.fr-FR.json' },
+    @{ Path = 'lang\de-DE.json'; Name = 'lang.de-DE.json' },
+    @{ Path = 'lang\es-ES.json'; Name = 'lang.es-ES.json' },
+    @{ Path = 'lang\it-IT.json'; Name = 'lang.it-IT.json' },
+    @{ Path = 'lang\ja-JP.json'; Name = 'lang.ja-JP.json' },
+    @{ Path = 'lang\ko-KR.json'; Name = 'lang.ko-KR.json' },
+    @{ Path = 'lang\ar-SA.json'; Name = 'lang.ar-SA.json' },
+    @{ Path = 'lang\zh-TW.json'; Name = 'lang.zh-TW.json' }
 )
 if (Test-Path $ico) { $resources += @{ Path = 'Resources\app.ico'; Name = 'Resources/app.ico' } }
 

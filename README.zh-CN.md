@@ -9,7 +9,7 @@
 
 **下载**：[安装版](https://github.com/krishna-micho/MbnSmsNext/releases/latest) · 便携版见同一 Release 附件 · 校验值 `SHA256SUMS.txt`
 
-面向 **Windows 10 / 11** 的桌面短信工具，直接驱动笔记本里那块移动宽带模组。界面按 Fluent / WinUI 风格重写，内置中文、英文、俄文三套界面，支持深浅色主题、托盘常驻与开机自启。
+面向 **Windows 10 / 11** 的桌面短信工具，直接驱动笔记本里那块移动宽带模组。界面按 Fluent / WinUI 风格重写，内置 11 套界面（简体中文、繁體中文、English、Русский、Français、Deutsch、Español、Italiano、日本語、한국어、العربية，阿拉伯语为完整 RTL 布局），支持深浅色主题、托盘常驻与开机自启。
 
 - **开源**：MIT License，源码与发布包见 <https://github.com/krishna-micho>。
 - **单文件程序**：`MbnSmsNext.exe`，约 1 MB，只依赖系统自带的 .NET Framework 4.8，无需安装运行时，也无需安装程序。

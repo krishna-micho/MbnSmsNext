@@ -6,6 +6,29 @@ All notable changes to MbnSms Next are recorded here. The format follows
 
 [English](CHANGELOG.md) · [简体中文](CHANGELOG.zh-CN.md)
 
+## [2.0.8] — 2026-12-04
+
+### Added
+
+- **Eleven UI languages** — Traditional Chinese (`zh-TW`), French (`fr-FR`), German (`de-DE`),
+  Spanish (`es-ES`), Italian (`it-IT`), Japanese (`ja-JP`), Korean (`ko-KR`) and Arabic (`ar-SA`)
+  join Simplified Chinese, English and Russian. Language files stay plain JSON with 258 keys, and
+  an external `Lang\<code>.json` next to the executable still overrides any of them.
+- **Right-to-left layout** — Arabic mirrors the whole window through the root element's
+  `FlowDirection`, keeps European digits via `NumberSubstitution` (so phone numbers and counters do
+  not turn into Arabic-Indic numerals), and wraps numbers in LTR runs so `+86…` keeps its order.
+- **Font stack** covering the new scripts: Microsoft YaHei UI, Microsoft JhengHei UI, Yu Gothic UI,
+  Meiryo UI, Malgun Gothic and Nirmala UI behind the existing Segoe UI entries.
+- Setup wizard screens in nine languages (Simplified/Traditional Chinese, English, Russian, French,
+  German, Spanish, Italian, Japanese, Korean, Arabic).
+
+### Changed
+
+- Language display names now come from a table in `Loc.cs` instead of three duplicated `Lang.*`
+  keys per file, so adding a language only touches the language file, `Supported`, the resource
+  list in `build.ps1` and the installer script.
+- Log timestamps are formatted with the invariant culture, so an Arabic UI no longer writes Hijri
+  dates into `app.log`.
 ## [2.0.7] — 2026-12-03
 
 ### Added
