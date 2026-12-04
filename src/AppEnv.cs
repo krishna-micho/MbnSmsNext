@@ -7,7 +7,7 @@ namespace MbnSmsNext
     public static class AppEnv
     {
         public const string AppName = "MbnSms Next";
-        public const string Version = "2.0.7";
+        public const string Version = "2.0.8";
         public const string AppId = "MbnSmsNext";
 
         public static string BaseDir
@@ -88,7 +88,7 @@ namespace MbnSmsNext
                     if (File.Exists(file) && new FileInfo(file).Length > 2 * 1024 * 1024)
                         File.Copy(file, file + ".1", true);
                     File.AppendAllText(file,
-                        string.Format("{0:yyyy-MM-dd HH:mm:ss.fff} [{1}] {2}{3}", DateTime.Now, level, msg, Environment.NewLine),
+                        string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:yyyy-MM-dd HH:mm:ss.fff} [{1}] {2}{3}", DateTime.Now, level, msg, Environment.NewLine),
                         new UTF8Encoding(false));
                 }
             }

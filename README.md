@@ -9,7 +9,7 @@
 
 **Download:** [installer](https://github.com/krishna-micho/MbnSmsNext/releases/latest) · portable ZIP is attached to the same release · verify with `SHA256SUMS.txt`
 
-A desktop SMS client for **Windows 10 / 11** that talks to the mobile-broadband modem already built into the machine. The interface is written from scratch in the Fluent / WinUI style, with Chinese, English and Russian UI, light and dark themes, a resident tray icon and optional autostart.
+A desktop SMS client for **Windows 10 / 11** that talks to the mobile-broadband modem already built into the machine. The interface is written from scratch in the Fluent / WinUI style, with eleven UI languages (Simplified and Traditional Chinese, English, Russian, French, German, Spanish, Italian, Japanese, Korean and Arabic with full right-to-left layout), light and dark themes, a resident tray icon and optional autostart.
 
 - **Open source** — MIT License, sources and release builds at <https://github.com/krishna-micho>.
 - **Single file** — `MbnSmsNext.exe`, ~1 MB, needs only the .NET Framework 4.8 that ships with Windows. No runtime install, no installer required.
@@ -46,7 +46,7 @@ If no modem is detected the program still starts in **demo mode**: device data i
 
 **Portable** — unzip and run `MbnSmsNext.exe`. Nothing is written next to the executable; all state lives in `%APPDATA%\MbnSmsNext`.
 
-**Installer** — `MbnSmsNext-2.0.6-Setup.exe` installs for the current user (no admin prompt), with Chinese, English and Russian setup screens, an optional desktop shortcut and an optional "start with Windows" task.
+**Installer** — `MbnSmsNext-2.0.8-Setup.exe` installs for the current user (no admin prompt), with setup screens in nine languages, an optional desktop shortcut and an optional "start with Windows" task.
 
 Behaviour worth knowing:
 

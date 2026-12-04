@@ -13,7 +13,18 @@ namespace MbnSmsNext
     {
         public static Loc Current { get; private set; }
 
-        public static readonly string[] Supported = new string[] { "zh-CN", "en-US", "ru-RU" };
+        public static readonly string[] Supported = new string[]
+        {
+            "zh-CN", "zh-TW", "en-US", "ru-RU",
+            "fr-FR", "de-DE", "es-ES", "it-IT", "ja-JP", "ko-KR", "ar-SA"
+        };
+
+        // Display names live in code so every language file does not need to repeat them all.
+        private static readonly string[] NativeNames = new string[]
+        {
+            "\u7B80\u4F53\u4E2D\u6587", "\u7E41\u9AD4\u4E2D\u6587", "English", "\u0420\u0443\u0441\u0441\u043A\u0438\u0439",
+            "Fran\u00E7ais", "Deutsch", "Espa\u00F1ol", "Italiano", "\u65E5\u672C\u8A9E", "\uD55C\uAD6D\uC5B4", "\u0627\u0644\u0639\u0631\u0628\u064A\u0629"
+        };
 
         private Dictionary<string, string> _map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         private string _language = "zh-CN";
@@ -110,7 +121,12 @@ namespace MbnSmsNext
 
         public string DisplayNameOf(string code)
         {
-            return T("Lang." + code);
+            int i = Array.IndexOf(Supported, code);
+            if (i >= 0 && i < NativeNames.Length) return NativeNames[i];
+            return code;
         }
+
+        /// <summary>True for right-to-left languages, currently Arabic.</summary>
+        public bool IsRtl { get { return string.Equals(_language, "ar-SA", StringComparison.OrdinalIgnoreCase); } }
     }
 }

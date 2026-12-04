@@ -360,8 +360,16 @@ namespace MbnSmsNext
         {
             if (string.IsNullOrEmpty(number)) return "";
             string n = number.Replace(" ", "").Replace("-", "");
-            if (n.Length > 13) return n.Substring(0, 3) + " " + n.Substring(3, 3) + " " + n.Substring(6);
-            return number.Trim();
+            string result = n.Length > 13 ? n.Substring(0, 3) + " " + n.Substring(3, 3) + " " + n.Substring(6) : number.Trim();
+            return Isolate(result);
+        }
+
+        /// <summary>Wrap a run in LTR isolates so "+86..." keeps its order inside RTL text.</summary>
+        public static string Isolate(string value)
+        {
+            if (string.IsNullOrEmpty(value)) return value;
+            if (!Loc.Current.IsRtl) return value;
+            return "\u202A" + value + "\u202C";
         }
     }
 }

@@ -4,7 +4,7 @@
 ; 注意：安装包里的 exe 应先由 pack.ps1 生成到 dist\，或直接指向 build\MbnSmsNext.exe
 
 #define AppName "MbnSms Next"
-#define AppVersion "2.0.7"
+#define AppVersion "2.0.8"
 #define AppPublisher "Krishna Micho"
 #define AppUrl "https://github.com/krishna-micho"
 #define AppExe "MbnSmsNext.exe"
@@ -46,6 +46,14 @@ SetupIconFile=..\Resources\app.ico
 Name: "chinesesimplified"; MessagesFile: "lang\ChineseSimplified.isl"
 Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "russian"; MessagesFile: "compiler:Languages\Russian.isl"
+Name: "chinesetraditional"; MessagesFile: "lang\ChineseTraditional.isl"
+Name: "french"; MessagesFile: "compiler:Languages\French.isl"
+Name: "german"; MessagesFile: "compiler:Languages\German.isl"
+Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"
+Name: "italian"; MessagesFile: "compiler:Languages\Italian.isl"
+Name: "japanese"; MessagesFile: "compiler:Languages\Japanese.isl"
+Name: "korean"; MessagesFile: "compiler:Languages\Korean.isl"
+Name: "arabic"; MessagesFile: "compiler:Languages\Arabic.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
