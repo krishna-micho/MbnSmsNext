@@ -46,7 +46,7 @@ If no modem is detected the program still starts in **demo mode**: device data i
 
 **Portable** — unzip and run `MbnSmsNext.exe`. Nothing is written next to the executable; all state lives in `%APPDATA%\MbnSmsNext`.
 
-**Installer** — `MbnSmsNext-2.0.8-Setup.exe` installs for the current user (no admin prompt), with setup screens in nine languages, an optional desktop shortcut and an optional "start with Windows" task.
+**Installer** — `MbnSmsNext-2.0.8-Setup.exe` (64-bit) or `MbnSmsNext-2.0.8-x86-Setup.exe` (32-bit) installs for the current user (no admin prompt), with setup screens in nine languages, an optional desktop shortcut and an optional "start with Windows" task. Both packages ship the same AnyCPU program; they differ only in the architecture check and the install folder, and the wizard verifies .NET Framework 4.8.
 
 Behaviour worth knowing:
 

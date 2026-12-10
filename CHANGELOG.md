@@ -29,6 +29,16 @@ All notable changes to MbnSms Next are recorded here. The format follows
   list in `build.ps1` and the installer script.
 - Log timestamps are formatted with the invariant culture, so an Arabic UI no longer writes Hijri
   dates into `app.log`.
+### Installers
+
+- **Separate 32-bit installer** — `MbnSmsNext-2.0.8-x86-Setup.exe` installs on 32-bit Windows
+  (`ArchitecturesAllowed=x86compatible`) and drops into `Program Files` / `Program Files (x86)` as a
+  plain 32-bit app. The program itself is AnyCPU, so both packages ship the same executable; only the
+  architecture check and the install location differ. Build both with
+  `installer\build-installer.ps1 -Arch both` (or `-Arch x86` / `-Arch x64`).
+- The setup script now checks for .NET Framework 4.8 (Release >= 528040) and offers a download link
+  instead of failing silently; silent uninstall (`/VERYSILENT`) no longer deletes user data — the
+  prompt only appears in the interactive uninstaller, and its default answer is "keep".
 ## [2.0.7] — 2026-12-03
 
 ### Added
