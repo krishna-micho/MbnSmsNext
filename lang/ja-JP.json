@@ -256,5 +256,16 @@
   "Msg.BatchDeleteBody": "{0} 件の会話とすべてのメッセージを削除します。この操作は元に戻せません。",
   "Msg.BatchDone": "{0} 件の会話を更新しました",
   "Msg.HoverStar": "会話をピン留め",
-  "Msg.HoverDelete": "会話を削除"
+  "Msg.HoverDelete": "会話を削除",
+  "Settings.Sound": "新着メッセージの音",
+  "Settings.SoundHint": "メッセージ受信時に音を鳴らします。スイッチを切ると消音",
+  "Settings.SoundLabel": "通知音",
+  "Settings.SoundTest": "試聴",
+  "Settings.SoundCustom": "ファイルを選択…",
+  "Settings.SoundPickTitle": "通知音ファイルを選択",
+  "Settings.SoundBadFile": "再生できる WAV ではありません。選び直してください",
+  "Tray.MuteSound": "通知音を消音",
+  "Tray.UnmuteSound": "通知音をオン",
+  "Tray.MutedToast": "通知音を消音しました",
+  "Tray.UnmutedToast": "通知音をオンにしました"
 }

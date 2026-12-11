@@ -658,6 +658,9 @@ namespace MbnSmsNext
             // 托盘图标闪一下（底部/右侧任务栏都适用），直到窗口被激活或全部已读
             if (_tray != null) _tray.Flash();
 
+            // 提示音：免打扰时段不响，其余时候跟通知同步
+            if (!InQuietHours()) Sound.PlayConfigured();
+
             if (InQuietHours())
             {
                 // 免打扰：角标照常计数，但不弹系统通知
@@ -682,6 +685,16 @@ namespace MbnSmsNext
             if (_tray != null) _tray.ShowBalloon(title, text);
         }
 
+        /// <summary>Re-sync the settings page after the tray menu toggled the sound switch.</summary>
+        public void RefreshSoundSetting()
+        {
+            try
+            {
+                IShellPage page;
+                if (_pages != null && _pages.TryGetValue("settings", out page) && page != null) page.RefreshLanguage();
+            }
+            catch (Exception ex) { Log.Warn("刷新提示音设置失败: " + ex.Message); }
+        }
         /// <summary>开始托盘图标闪烁（供测试与外部触发）。</summary>
         public void StartTrayFlash() { if (_tray != null) _tray.Flash(); }
 

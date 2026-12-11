@@ -259,5 +259,16 @@
   "Msg.BatchDeleteBody": "Будет удалено диалогов: {0}, вместе со всеми сообщениями. Действие необратимо.",
   "Msg.BatchDone": "Обновлено диалогов: {0}",
   "Msg.HoverStar": "В избранное",
-  "Msg.HoverDelete": "Удалить диалог"
+  "Msg.HoverDelete": "Удалить диалог",
+  "Settings.Sound": "Звук сообщения",
+  "Settings.SoundHint": "Проигрывать звук при получении сообщения; выключите переключатель, чтобы заглушить",
+  "Settings.SoundLabel": "Звук",
+  "Settings.SoundTest": "Прослушать",
+  "Settings.SoundCustom": "Выбрать файл…",
+  "Settings.SoundPickTitle": "Выберите звуковой файл",
+  "Settings.SoundBadFile": "Этот файл не является воспроизводимым WAV — выберите другой",
+  "Tray.MuteSound": "Заглушить звук",
+  "Tray.UnmuteSound": "Включить звук",
+  "Tray.MutedToast": "Звук выключен",
+  "Tray.UnmutedToast": "Звук включён"
 }

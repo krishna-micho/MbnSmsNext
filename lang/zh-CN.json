@@ -259,5 +259,16 @@
   "Msg.BatchDeleteBody": "将删除 {0} 个会话及其全部消息，此操作不可恢复。",
   "Msg.BatchDone": "已处理 {0} 个会话",
   "Msg.HoverStar": "星标会话",
-  "Msg.HoverDelete": "删除会话"
+  "Msg.HoverDelete": "删除会话",
+  "Settings.Sound": "新消息提示音",
+  "Settings.SoundHint": "收到短信时播放提示音；关掉开关即静音",
+  "Settings.SoundLabel": "提示音",
+  "Settings.SoundTest": "试听",
+  "Settings.SoundCustom": "自定义文件…",
+  "Settings.SoundPickTitle": "选择提示音文件",
+  "Settings.SoundBadFile": "该文件不是可播放的 WAV，请重新选择",
+  "Tray.MuteSound": "静音提示音",
+  "Tray.UnmuteSound": "开启提示音",
+  "Tray.MutedToast": "提示音已静音",
+  "Tray.UnmutedToast": "提示音已开启"
 }

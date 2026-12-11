@@ -256,5 +256,16 @@
   "Msg.BatchDeleteBody": "將刪除 {0} 個對話與其中所有訊息，此操作無法復原。",
   "Msg.BatchDone": "已更新 {0} 個對話",
   "Msg.HoverStar": "釘選對話",
-  "Msg.HoverDelete": "刪除對話"
+  "Msg.HoverDelete": "刪除對話",
+  "Settings.Sound": "新訊息提示音",
+  "Settings.SoundHint": "收到簡訊時播放提示音；關掉開關即靜音",
+  "Settings.SoundLabel": "提示音",
+  "Settings.SoundTest": "試聽",
+  "Settings.SoundCustom": "自訂檔案…",
+  "Settings.SoundPickTitle": "選擇提示音檔案",
+  "Settings.SoundBadFile": "該檔案不是可播放的 WAV，請重新選擇",
+  "Tray.MuteSound": "靜音提示音",
+  "Tray.UnmuteSound": "開啟提示音",
+  "Tray.MutedToast": "提示音已靜音",
+  "Tray.UnmutedToast": "提示音已開啟"
 }

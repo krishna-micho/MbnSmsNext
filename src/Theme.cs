@@ -23,6 +23,8 @@ namespace MbnSmsNext
         public bool QuietHours = false;        // silence toasts / balloons inside the window
         public int QuietFrom = 23;             // local hour, inclusive
         public int QuietTo = 7;                // local hour, exclusive (wraps midnight)
+        public string SoundName = "default";     // built-in preset id, or "custom"
+        public string SoundPath = "";           // absolute path when SoundName == "custom"
         public string SmsDeviceId = "";        // preferred WinRT SMS device, empty = default
         public double WindowWidth = 1180;
         public double WindowHeight = 760;
@@ -49,6 +51,8 @@ namespace MbnSmsNext
             s.QuietHours = j.GetBool("quietHours", s.QuietHours);
             s.QuietFrom = j.GetInt("quietFrom", s.QuietFrom);
             s.QuietTo = j.GetInt("quietTo", s.QuietTo);
+            s.SoundName = j.GetString("soundName", s.SoundName);
+            s.SoundPath = j.GetString("soundPath", s.SoundPath);
             s.SmsDeviceId = j.GetString("smsDevice", s.SmsDeviceId);
             s.WindowWidth = j.GetInt("windowWidth", (int)s.WindowWidth);
             s.WindowHeight = j.GetInt("windowHeight", (int)s.WindowHeight);
@@ -76,6 +80,8 @@ namespace MbnSmsNext
             j.Add("quietHours", QuietHours);
             j.Add("quietFrom", QuietFrom);
             j.Add("quietTo", QuietTo);
+            j.Add("soundName", SoundName);
+            j.Add("soundPath", SoundPath);
             j.Add("smsDevice", SmsDeviceId);
             j.Add("windowWidth", (int)WindowWidth);
             j.Add("windowHeight", (int)WindowHeight);

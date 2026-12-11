@@ -256,5 +256,16 @@
   "Msg.BatchDeleteBody": "대화 {0}개와 모든 메시지가 삭제됩니다. 이 작업은 되돌릴 수 없습니다.",
   "Msg.BatchDone": "대화 {0}개를 업데이트했습니다",
   "Msg.HoverStar": "대화 고정",
-  "Msg.HoverDelete": "대화 삭제"
+  "Msg.HoverDelete": "대화 삭제",
+  "Settings.Sound": "새 메시지 소리",
+  "Settings.SoundHint": "메시지를 받으면 소리를 재생합니다. 스위치를 끄면 무음",
+  "Settings.SoundLabel": "알림음",
+  "Settings.SoundTest": "미리 듣기",
+  "Settings.SoundCustom": "파일 선택…",
+  "Settings.SoundPickTitle": "알림음 파일 선택",
+  "Settings.SoundBadFile": "재생할 수 있는 WAV 파일이 아닙니다. 다시 선택하세요",
+  "Tray.MuteSound": "알림음 끄기",
+  "Tray.UnmuteSound": "알림음 켜기",
+  "Tray.MutedToast": "알림음 꺼짐",
+  "Tray.UnmutedToast": "알림음 켜짐"
 }

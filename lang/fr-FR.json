@@ -256,5 +256,16 @@
   "Msg.BatchDeleteBody": "Cette action supprimera {0} conversations et tous leurs messages. Elle est irréversible.",
   "Msg.BatchDone": "{0} conversations mises à jour",
   "Msg.HoverStar": "Épingler la conversation",
-  "Msg.HoverDelete": "Supprimer la conversation"
+  "Msg.HoverDelete": "Supprimer la conversation",
+  "Settings.Sound": "Son de message",
+  "Settings.SoundHint": "Jouer un son à la réception d'un message ; désactivez l'interrupteur pour couper le son",
+  "Settings.SoundLabel": "Son",
+  "Settings.SoundTest": "Écouter",
+  "Settings.SoundCustom": "Choisir un fichier…",
+  "Settings.SoundPickTitle": "Choisir un fichier son",
+  "Settings.SoundBadFile": "Ce fichier n'est pas un WAV lisible — choisissez-en un autre",
+  "Tray.MuteSound": "Couper le son",
+  "Tray.UnmuteSound": "Rétablir le son",
+  "Tray.MutedToast": "Son coupé",
+  "Tray.UnmutedToast": "Son activé"
 }

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -17,7 +18,9 @@ namespace MbnSmsNext
         private readonly Button _sysBtn, _lightBtn, _darkBtn;
         private readonly WrapPanel _accentPanel;
         private readonly ComboBox _langBox;
-        private readonly ToggleButton _confirm, _enter, _notify, _demo, _quiet, _startup, _verbose;
+        private readonly ToggleButton _confirm, _enter, _notify, _demo, _quiet, _startup, _verbose, _sound;
+        private readonly ComboBox _soundBox;
+        private readonly Button _soundTest;
         private readonly Button _closeTray, _closeExit;
         private readonly ComboBox _quietFrom, _quietTo;
         private readonly TextBlock _title, _subtitle;
@@ -50,7 +53,11 @@ namespace MbnSmsNext
             _verbose = Ui.Name<ToggleButton>(_root, "VerboseToggle");
             _quietFrom = Ui.Name<ComboBox>(_root, "QuietFromBox");
             _quietTo = Ui.Name<ComboBox>(_root, "QuietToBox");
+            _sound = Ui.Name<ToggleButton>(_root, "SoundToggle");
+            _soundBox = Ui.Name<ComboBox>(_root, "SoundBox");
+            _soundTest = Ui.Name<Button>(_root, "SoundTestBtn");
             BuildQuietHours();
+            BuildSounds();
 
             _sysBtn.Click += delegate { SetTheme("System"); };
             _lightBtn.Click += delegate { SetTheme("Light"); };
@@ -77,6 +84,15 @@ namespace MbnSmsNext
             };
             _demo.Click += delegate { bool v = _demo.IsChecked == true; if (_loading) return; _s.DemoMode = v; Save(); Transport.Current.Refresh(); _shell.UpdateDeviceCard(Transport.Current.Device); };
             _quiet.Click += delegate { if (_loading) return; _s.QuietHours = _quiet.IsChecked == true; Save(); };
+            _sound.Click += delegate
+            {
+                if (_loading) return;
+                _s.NotifySound = _sound.IsChecked == true;
+                Save();
+                if (_s.NotifySound) Sound.Play(Sound.Resolve(_s));
+            };
+            _soundBox.SelectionChanged += delegate { if (!_loading) OnSoundChanged(); };
+            _soundTest.Click += delegate { if (!_loading) Sound.Play(Sound.Resolve(_s)); };
             _verbose.Click += delegate
             {
                 if (_loading) return;
@@ -188,6 +204,12 @@ namespace MbnSmsNext
             SetText("RowNotifyHint", "Settings.NotificationsHint");
             SetText("RowPreview", "Settings.ToastPreview");
             SetText("RowPreviewHint", "Settings.ToastPreviewHint");
+            SetText("RowSound", "Settings.Sound");
+            SetText("RowSoundHint", "Settings.SoundHint");
+            _soundTest.Content = Loc.T("Settings.SoundTest");
+            int keep = _soundBox.SelectedIndex;
+            BuildSounds();
+            _soundBox.SelectedIndex = keep;
 
             SetText("SecTray", "Settings.Tray");
             SetText("RowMin", "Settings.MinimizeToTray");
@@ -231,6 +253,70 @@ namespace MbnSmsNext
             _langBox.SelectionChanged += OnLangChanged;
         }
 
+        private sealed class SoundItem
+        {
+            public string Id { get; set; }
+            public string Label { get; set; }
+            public SoundItem(string id, string label) { Id = id; Label = label; }
+            public override string ToString() { return Label; }
+        }
+
+        private void BuildSounds()
+        {
+            List<SoundItem> items = new List<SoundItem>();
+            foreach (KeyValuePair<string, string> kv in Sound.Available())
+                items.Add(new SoundItem(kv.Key, Path.GetFileNameWithoutExtension(kv.Value)));
+            items.Add(new SoundItem(Sound.Custom, Loc.T("Settings.SoundCustom")));
+            _soundBox.ItemsSource = items;
+            _soundBox.DisplayMemberPath = "Label";
+        }
+
+        private void SelectSoundItem()
+        {
+            List<SoundItem> items = _soundBox.ItemsSource as List<SoundItem>;
+            if (items == null) return;
+            string id = string.IsNullOrEmpty(_s.SoundName) ? "default" : _s.SoundName;
+            int idx = items.FindIndex(delegate (SoundItem it) { return string.Equals(it.Id, id, StringComparison.OrdinalIgnoreCase); });
+            if (idx < 0) idx = 0;
+            _soundBox.SelectedIndex = idx;
+        }
+
+        /// <summary>Picking "custom" asks for a .wav; cancelling falls back to the previous choice.</summary>
+        private void OnSoundChanged()
+        {
+            SoundItem item = _soundBox.SelectedItem as SoundItem;
+            if (item == null) return;
+            if (!string.Equals(item.Id, Sound.Custom, StringComparison.OrdinalIgnoreCase))
+            {
+                _s.SoundName = item.Id;
+                Save();
+                Sound.Play(Sound.Resolve(_s));
+                return;
+            }
+
+            OpenFileDialog dlg = new OpenFileDialog();
+            dlg.Title = Loc.T("Settings.SoundPickTitle");
+            dlg.Filter = "WAV (*.wav)|*.wav";
+            dlg.CheckFileExists = true;
+            bool? ok = dlg.ShowDialog(_shell.OwnerWindow);
+            if (ok != true || string.IsNullOrEmpty(dlg.FileName))
+            {
+                _loading = true;
+                try { SelectSoundItem(); } finally { _loading = false; }
+                return;
+            }
+            if (!Sound.IsPlayable(dlg.FileName))
+            {
+                _shell.Toast(Loc.T("Settings.Title"), Loc.T("Settings.SoundBadFile"), DialogKind.Warning);
+                _loading = true;
+                try { SelectSoundItem(); } finally { _loading = false; }
+                return;
+            }
+            _s.SoundName = Sound.Custom;
+            _s.SoundPath = dlg.FileName;
+            Save();
+            Sound.Play(dlg.FileName);
+        }
         private void SetText(string name, string key)
         {
             TextBlock tb = _root.FindName(name) as TextBlock;
@@ -270,6 +356,8 @@ namespace MbnSmsNext
                 _startup.IsChecked = AutoStart.IsEnabled();
                 _demo.IsChecked = _s.DemoMode;
                 _quiet.IsChecked = _s.QuietHours;
+                _sound.IsChecked = _s.NotifySound;
+                SelectSoundItem();
                 _verbose.IsChecked = _s.LogVerbose;
                 _quietFrom.SelectedIndex = Math.Max(0, Math.Min(23, _s.QuietFrom));
                 _quietTo.SelectedIndex = Math.Max(0, Math.Min(23, _s.QuietTo));

@@ -7,7 +7,7 @@ namespace MbnSmsNext
     public static class AppEnv
     {
         public const string AppName = "MbnSms Next";
-        public const string Version = "2.0.8";
+        public const string Version = "2.0.9";
         public const string AppId = "MbnSmsNext";
 
         public static string BaseDir

@@ -256,5 +256,16 @@
   "Msg.BatchDeleteBody": "سيتم حذف {0} محادثة وكل رسائلها. لا يمكن التراجع عن هذا الإجراء.",
   "Msg.BatchDone": "تم تحديث {0} محادثة",
   "Msg.HoverStar": "تثبيت المحادثة",
-  "Msg.HoverDelete": "حذف المحادثة"
+  "Msg.HoverDelete": "حذف المحادثة",
+  "Settings.Sound": "صوت الرسائل",
+  "Settings.SoundHint": "تشغيل صوت عند وصول رسالة؛ أوقف المفتاح لكتم الصوت",
+  "Settings.SoundLabel": "الصوت",
+  "Settings.SoundTest": "تجربة",
+  "Settings.SoundCustom": "اختيار ملف…",
+  "Settings.SoundPickTitle": "اختر ملف صوت",
+  "Settings.SoundBadFile": "هذا الملف ليس ملف WAV قابلاً للتشغيل — اختر غيره",
+  "Tray.MuteSound": "كتم الصوت",
+  "Tray.UnmuteSound": "تشغيل الصوت",
+  "Tray.MutedToast": "تم كتم الصوت",
+  "Tray.UnmutedToast": "الصوت مفعّل"
 }

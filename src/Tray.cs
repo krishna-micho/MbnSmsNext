@@ -149,6 +149,18 @@ public sealed class TrayIcon : IDisposable
             sp.Children.Add(MenuItem("\uE80F", Loc.T("Tray.Show"), delegate { shell.ShowFromTray(); Close(); }));
             sp.Children.Add(MenuItem("\uE70F", Loc.T("Nav.NewMessage"), delegate { shell.ShowFromTray(); shell.OpenNewMessage(); Close(); }));
             sp.Children.Add(MenuItem("\uE8A1", Loc.T("Msg.MarkAllRead"), delegate { Store.Current.MarkAllRead(); shell.UpdateBadges(); Close(); }));
+            bool soundOn = Store.Current.Settings.NotifySound;
+            sp.Children.Add(MenuItem(soundOn ? "\uE767" : "\uE74F",
+                Loc.T(soundOn ? "Tray.MuteSound" : "Tray.UnmuteSound"),
+                delegate
+                {
+                    Store.Current.Settings.NotifySound = !soundOn;
+                    Store.Current.SaveNow();
+                    shell.Toast(Loc.T("Settings.Title"),
+                        Loc.T(!soundOn ? "Tray.MutedToast" : "Tray.UnmutedToast"), DialogKind.Success);
+                    shell.RefreshSoundSetting();
+                    Close();
+                }));
             sp.Children.Add(new Border
             {
                 Height = 1,

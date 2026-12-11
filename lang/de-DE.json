@@ -256,5 +256,16 @@
   "Msg.BatchDeleteBody": "Es werden {0} Unterhaltungen mit allen Nachrichten gelöscht. Das lässt sich nicht rückgängig machen.",
   "Msg.BatchDone": "{0} Unterhaltungen aktualisiert",
   "Msg.HoverStar": "Unterhaltung anheften",
-  "Msg.HoverDelete": "Unterhaltung löschen"
+  "Msg.HoverDelete": "Unterhaltung löschen",
+  "Settings.Sound": "Nachrichtenton",
+  "Settings.SoundHint": "Bei einer neuen Nachricht einen Ton abspielen; Schalter aus = stumm",
+  "Settings.SoundLabel": "Ton",
+  "Settings.SoundTest": "Anhören",
+  "Settings.SoundCustom": "Datei wählen…",
+  "Settings.SoundPickTitle": "Tondatei wählen",
+  "Settings.SoundBadFile": "Diese Datei ist keine abspielbare WAV-Datei — bitte eine andere wählen",
+  "Tray.MuteSound": "Ton stumm",
+  "Tray.UnmuteSound": "Ton einschalten",
+  "Tray.MutedToast": "Ton ist stumm",
+  "Tray.UnmutedToast": "Ton ist an"
 }

@@ -6,6 +6,16 @@ All notable changes to MbnSms Next are recorded here. The format follows
 
 [English](CHANGELOG.md) · [简体中文](CHANGELOG.zh-CN.md)
 
+## [2.0.9] — 2026-12-11
+
+### 新消息提示音
+
+- 收到短信会播放提示音（之前只有通知卡片和托盘闪烁，没有声音）。
+- 设置 → 消息 → 新消息提示音：总开关，关掉即静音；下方下拉可选音效，右侧「试听」立即播放。
+- 音效来自本机 `%WINDIR%\Media`，默认优先 `Windows Notify System Generic.wav`，另有 Notify Messaging / Notify Calendar / Notify Email / Ding / chimes / tada，缺失的会自动回退到同级可用文件，因此 Win10 / Win11 / LTSC 都能出声。
+- 下拉最后一项「自定义文件…」可选任意 `.wav`（会校验 RIFF/WAVE 头，选错会提示并恢复原选择），路径存入 `data.json` 的 `soundPath`。
+- 托盘右键菜单新增「静音提示音 / 开启提示音」，一键切换并即时同步设置页；勾选状态随 `sound` 字段持久化。
+- 免打扰时段内不播放提示音（与通知一致），被静音的会话（`Muted`）同样不响。
 ## [2.0.8] — 2026-12-04
 
 ### Added

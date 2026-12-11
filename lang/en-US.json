@@ -259,5 +259,16 @@
   "Msg.BatchDeleteBody": "This will delete {0} conversations and all their messages. This cannot be undone.",
   "Msg.BatchDone": "{0} conversations updated",
   "Msg.HoverStar": "Star conversation",
-  "Msg.HoverDelete": "Delete conversation"
+  "Msg.HoverDelete": "Delete conversation",
+  "Settings.Sound": "Message sound",
+  "Settings.SoundHint": "Play a sound when a message arrives; turn the switch off to mute",
+  "Settings.SoundLabel": "Sound",
+  "Settings.SoundTest": "Test",
+  "Settings.SoundCustom": "Choose file…",
+  "Settings.SoundPickTitle": "Pick a sound file",
+  "Settings.SoundBadFile": "That file is not a playable WAV — choose another one",
+  "Tray.MuteSound": "Mute sound",
+  "Tray.UnmuteSound": "Unmute sound",
+  "Tray.MutedToast": "Sound muted",
+  "Tray.UnmutedToast": "Sound on"
 }
