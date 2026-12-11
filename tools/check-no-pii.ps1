@@ -2,7 +2,8 @@
 # 用法: powershell -NoProfile -File tools\check-no-pii.ps1
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Definition)
-$git = Join-Path $root "tools\git\cmd\git.exe"
+$bundled = Join-Path $root "tools\git\cmd\git.exe"
+$git = if (Test-Path $bundled) { $bundled } else { "git" }
 Set-Location $root
 
 $tracked = & $git ls-files
