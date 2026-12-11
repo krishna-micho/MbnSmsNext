@@ -267,5 +267,10 @@
   "Tray.MuteSound": "알림음 끄기",
   "Tray.UnmuteSound": "알림음 켜기",
   "Tray.MutedToast": "알림음 꺼짐",
-  "Tray.UnmutedToast": "알림음 켜짐"
+  "Tray.UnmutedToast": "알림음 켜짐",
+  "Settings.PurgeDemo": "데모 데이터",
+  "Settings.PurgeDemoHint": "내장된 예시 대화, 연락처, 템플릿을 삭제합니다. 실제 데이터는 그대로입니다.",
+  "Settings.PurgeDemoButton": "데모 데이터 삭제",
+  "Settings.PurgeDemoDone": "데모 데이터를 삭제했습니다: 연락처 {0}개, 대화 {1}개, 템플릿 {2}개",
+  "Settings.PurgeDemoNone": "남은 데모 데이터가 없습니다"
 }

@@ -117,6 +117,7 @@ namespace MbnSmsNext
             };
 
             Ui.Name<Button>(_root, "ExportContactsBtn").Click += delegate { ExportContacts(); };
+        Ui.Name<Button>(_root, "PurgeDemoBtn").Click += delegate { PurgeDemo(); };
             Ui.Name<Button>(_root, "ExportMessagesBtn").Click += delegate { ExportMessages(); };
             Ui.Name<Button>(_root, "OpenFolderBtn").Click += delegate { AppEnv.OpenInExplorer(AppEnv.DataDir); };
             Ui.Name<Button>(_root, "ResetBtn").Click += delegate { ResetAll(); };
@@ -232,6 +233,14 @@ namespace MbnSmsNext
 
             Ui.Name<Button>(_root, "PreviewBtn").Content = Loc.T("Settings.ToastPreview");
             Ui.Name<Button>(_root, "ExportContactsBtn").Content = Loc.T("Settings.ExportContacts");
+            SetText("RowPurgeDemo", "Settings.PurgeDemo");
+            SetText("RowPurgeDemoHint", "Settings.PurgeDemoHint");
+            Button purgeBtn = Ui.Name<Button>(_root, "PurgeDemoBtn");
+            if (purgeBtn != null)
+            {
+                purgeBtn.Content = Loc.T("Settings.PurgeDemoButton");
+                purgeBtn.IsEnabled = Store.Current.HasDemoData;
+            }
             Ui.Name<Button>(_root, "ExportMessagesBtn").Content = Loc.T("Settings.ExportMessages");
             Ui.Name<Button>(_root, "OpenFolderBtn").Content = Loc.T("Settings.OpenDataFolder");
             Ui.Name<Button>(_root, "ResetBtn").Content = Loc.T("Settings.Reset");
@@ -455,6 +464,22 @@ namespace MbnSmsNext
         {
         }
 
+        private void PurgeDemo()
+        {
+            int th, cs, tp;
+            Store.Current.PurgeDemoData(out th, out cs, out tp);
+            if (th + cs + tp == 0)
+            {
+                _shell.Toast(Loc.T("Settings.Title"), Loc.T("Settings.PurgeDemoNone"), DialogKind.Success);
+            }
+            else
+            {
+                _shell.Toast(Loc.T("Settings.Title"),
+                    Loc.F("Settings.PurgeDemoDone", cs.ToString(), th.ToString(), tp.ToString()), DialogKind.Success);
+                _shell.UpdateBadges();
+            }
+            ApplyTexts();
+        }
         private void ExportContacts()
         {
             SaveFileDialog dlg = new SaveFileDialog();

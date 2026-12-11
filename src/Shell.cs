@@ -124,6 +124,27 @@ namespace MbnSmsNext
             Transport.Current.DeviceChanged += OnDeviceChanged;
             Transport.Current.Incoming += OnSmsArrived;
             Transport.Current.Start();
+
+        // 新装/空库：有真实短信通道就不要演示数据；没有通道才播种，便于先熟悉界面。
+        Store store = Store.Current;
+        if (Transport.Current.UsingRealModem)
+        {
+            if (store.HasDemoData)
+            {
+                int th, cs, tp;
+                store.PurgeDemoData(out th, out cs, out tp);
+                store.Settings.DemoMode = false;
+                store.SaveNow();
+                Log.Info("检测到真实通道，已移除演示数据");
+            }
+            store.Settings.DemoMode = false;
+            if (store.NeedsFirstSeed) { store.SaveNow(); store.NeedsFirstSeed = false; }
+        }
+        else if (store.NeedsFirstSeed)
+        {
+            store.SeedDemo();
+            store.NeedsFirstSeed = false;
+        }
             System.Threading.ThreadPool.QueueUserWorkItem(delegate { ImportHistory(); });
             UpdateDeviceCard(Transport.Current.Device);
 
@@ -132,6 +153,7 @@ namespace MbnSmsNext
             Win.Activated += delegate { StopTrayFlash(); };
 
             Log.Info("shell: init-done");
+            if (!string.IsNullOrEmpty(Program.StartPage)) ShowPage(Program.StartPage);
             Win.Closing += OnClosing;
             Win.Closed += OnClosed;
             Win.StateChanged += delegate
@@ -149,6 +171,7 @@ namespace MbnSmsNext
             _items.Add(new NavItem { Key = "Nav.Device", Glyph = "\uE8EA", Page = "device" });
             _items.Add(new NavItem { Key = "Nav.Settings", Glyph = "\uE713", Page = "settings" });
             _nav.ItemsSource = _items;
+            if (!string.IsNullOrEmpty(Program.StartPage)) ShowPage(Program.StartPage);
             _nav.SelectionChanged += delegate
             {
                 NavItem it = _nav.SelectedItem as NavItem;
@@ -575,6 +598,7 @@ namespace MbnSmsNext
                 Log.Warn("读取历史短信失败: " + ex.Message);
                 return;
             }
+            Log.Info("导入历史: 读到 " + (list == null ? 0 : list.Count) + " 条");
             if (list == null || list.Count == 0) return;
             Win.Dispatcher.BeginInvoke(new Action(delegate
             {
@@ -592,6 +616,7 @@ namespace MbnSmsNext
                     else Store.Current.AddIncomingHistory(th, item.Body, item.Time, 1);
                     added++;
                 }
+                Log.Info("导入历史: 写入 " + added + " 条");
                 if (added > 0)
                 {
                     UpdateBadges();

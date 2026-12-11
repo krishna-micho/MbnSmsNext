@@ -267,5 +267,10 @@
   "Tray.MuteSound": "كتم الصوت",
   "Tray.UnmuteSound": "تشغيل الصوت",
   "Tray.MutedToast": "تم كتم الصوت",
-  "Tray.UnmutedToast": "الصوت مفعّل"
+  "Tray.UnmutedToast": "الصوت مفعّل",
+  "Settings.PurgeDemo": "بيانات تجريبية",
+  "Settings.PurgeDemoHint": "حذف المحادثات وجهات الاتصال والقوالب التجريبية المدمجة. بياناتك الحقيقية لا تتأثر.",
+  "Settings.PurgeDemoButton": "حذف البيانات التجريبية",
+  "Settings.PurgeDemoDone": "تم حذف البيانات التجريبية: {0} جهة اتصال، {1} محادثة، {2} قالب",
+  "Settings.PurgeDemoNone": "لا توجد بيانات تجريبية"
 }

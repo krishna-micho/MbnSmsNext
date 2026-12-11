@@ -1,4 +1,4 @@
-﻿<UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+<UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              Background="Transparent" FontFamily="{StaticResource UiFont}">
 
@@ -248,7 +248,18 @@
               <ToggleButton x:Name="VerboseToggle" Grid.Column="1" Style="{StaticResource ToggleSwitch}"
                             VerticalAlignment="Center"/>
             </Grid>
-            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+            <Grid Margin="0,4,0,10">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+              </Grid.ColumnDefinitions>
+              <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                <TextBlock x:Name="RowPurgeDemo" Style="{StaticResource RowTitle}" Text="演示数据"/>
+                <TextBlock x:Name="RowPurgeDemoHint" Style="{StaticResource RowHint}" Text="清除内置的示例会话、联系人和模板；真实数据不受影响。"/>
+              </StackPanel>
+              <Button x:Name="PurgeDemoBtn" Grid.Column="1" Style="{StaticResource SecondaryButton}" Height="32" Padding="12,0"
+                      FontSize="12.5" VerticalAlignment="Center"/>
+            </Grid>            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
               <Button x:Name="ExportContactsBtn" Style="{StaticResource SecondaryButton}" Height="32" Padding="12,0"
                       FontSize="12.5"/>
               <Button x:Name="ExportMessagesBtn" Style="{StaticResource SecondaryButton}" Height="32" Padding="12,0"

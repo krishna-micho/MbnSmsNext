@@ -270,5 +270,10 @@
   "Tray.MuteSound": "Заглушить звук",
   "Tray.UnmuteSound": "Включить звук",
   "Tray.MutedToast": "Звук выключен",
-  "Tray.UnmutedToast": "Звук включён"
+  "Tray.UnmutedToast": "Звук включён",
+  "Settings.PurgeDemo": "Демо-данные",
+  "Settings.PurgeDemoHint": "Удалить встроенные примеры переписок, контактов и шаблонов. Реальные данные не затрагиваются.",
+  "Settings.PurgeDemoButton": "Удалить демо-данные",
+  "Settings.PurgeDemoDone": "Демо-данные удалены: контактов {0}, переписок {1}, шаблонов {2}",
+  "Settings.PurgeDemoNone": "Демо-данных нет"
 }

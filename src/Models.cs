@@ -60,6 +60,9 @@ namespace MbnSmsNext
         public string Name { get { return _name; } set { if (Set(ref _name, value ?? "", "Name")) Raise("Initial"); } }
         public string Number { get { return _number; } set { Set(ref _number, value ?? "", "Number"); } }
         public string Group { get { return _group; } set { Set(ref _group, value ?? "", "Group"); } }
+
+        /// <summary>True for contacts created by the demo seed; purged once a real modem is present.</summary>
+        public bool Demo { get; set; }
         public string Notes { get { return _notes; } set { Set(ref _notes, value ?? "", "Notes"); } }
 
         public string Initial
@@ -178,6 +181,9 @@ namespace MbnSmsNext
         }
 
         public string Number { get; set; }
+
+        /// <summary>True for conversations created by the demo seed.</summary>
+        public bool Demo { get; set; }
         public ObservableCollection<SmsMessage> Messages { get; private set; }
 
         public string Name
@@ -268,6 +274,9 @@ namespace MbnSmsNext
         private string _body = "";
 
         public string Id { get; set; }
+
+        /// <summary>True for templates created by the demo seed.</summary>
+        public bool Demo { get; set; }
         public string Title { get { return _title; } set { Set(ref _title, value ?? "", "Title"); } }
         public string Body { get { return _body; } set { Set(ref _body, value ?? "", "Body"); } }
         public string Preview

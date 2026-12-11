@@ -267,5 +267,10 @@
   "Tray.MuteSound": "Ton stumm",
   "Tray.UnmuteSound": "Ton einschalten",
   "Tray.MutedToast": "Ton ist stumm",
-  "Tray.UnmutedToast": "Ton ist an"
+  "Tray.UnmutedToast": "Ton ist an",
+  "Settings.PurgeDemo": "Demodaten",
+  "Settings.PurgeDemoHint": "Entfernt die eingebauten Beispielgespräche, Kontakte und Vorlagen. Echte Daten bleiben unberührt.",
+  "Settings.PurgeDemoButton": "Demodaten entfernen",
+  "Settings.PurgeDemoDone": "Demodaten entfernt: {0} Kontakte, {1} Gespräche, {2} Vorlagen",
+  "Settings.PurgeDemoNone": "Keine Demodaten vorhanden"
 }

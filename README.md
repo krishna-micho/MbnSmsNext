@@ -114,6 +114,13 @@ The result is collected on a worker thread and written back on the UI thread. Th
 
 Incoming multipart messages are reassembled: parts are buffered by `PartReferenceId` until `PartCount` is reached, so a long SMS never shows up as fragments.
 
+## Demo data
+
+Example content (6 contacts, 5 conversations, 3 templates) is only written on first run when **no real SMS transport is detected**, and every record carries a `demo` flag. With a modem present nothing is seeded and `demoMode` stays false.
+
+Upgrading from 2.0.9 or earlier: those records have no flag, so the app identifies them at startup by flag **or** content fingerprint and removes them (`清除演示数据: 会话 X / 联系人 Y / 模板 Z` in the log). A conversation survives as soon as it contains any real message, so genuine 10086 history is never touched.
+
+You can also clean up manually under **Settings → Data → Demo data → Clear demo data** (greyed out when there is nothing to clear).
 ## Notifications
 
 On an incoming message, in this order (each can be turned off):

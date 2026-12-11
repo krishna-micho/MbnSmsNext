@@ -270,5 +270,10 @@
   "Tray.MuteSound": "静音提示音",
   "Tray.UnmuteSound": "开启提示音",
   "Tray.MutedToast": "提示音已静音",
-  "Tray.UnmutedToast": "提示音已开启"
+  "Tray.UnmutedToast": "提示音已开启",
+  "Settings.PurgeDemo": "演示数据",
+  "Settings.PurgeDemoHint": "清除内置的示例会话、联系人和模板；真实数据不会受影响。",
+  "Settings.PurgeDemoButton": "清除演示数据",
+  "Settings.PurgeDemoDone": "已清除演示数据：{0} 位联系人、{1} 个会话、{2} 个模板",
+  "Settings.PurgeDemoNone": "当前没有演示数据"
 }

@@ -27,7 +27,7 @@ $langDir = Join-Path $out 'Lang'
 if (Test-Path $langDir) { Remove-Item $langDir -Recurse -Force }
 
 $version = [System.Diagnostics.FileVersionInfo]::GetVersionInfo($exe)
-$name = "MbnSmsNext-" + $version.FileVersion.TrimEnd('.0')
+$name = "MbnSmsNext-" + (($version.FileVersion -split '\.')[0..2] -join '.')
 
 Copy-Item $exe (Join-Path $out 'MbnSmsNext.exe')
 Copy-Item (Join-Path $root 'LICENSE') (Join-Path $out 'LICENSE')

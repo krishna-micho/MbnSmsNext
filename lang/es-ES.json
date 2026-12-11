@@ -267,5 +267,10 @@
   "Tray.MuteSound": "Silenciar sonido",
   "Tray.UnmuteSound": "Activar sonido",
   "Tray.MutedToast": "Sonido silenciado",
-  "Tray.UnmutedToast": "Sonido activado"
+  "Tray.UnmutedToast": "Sonido activado",
+  "Settings.PurgeDemo": "Datos de demostración",
+  "Settings.PurgeDemoHint": "Elimina las conversaciones, contactos y plantillas de ejemplo. Tus datos reales no se tocan.",
+  "Settings.PurgeDemoButton": "Eliminar datos de demostración",
+  "Settings.PurgeDemoDone": "Datos de demostración eliminados: {0} contactos, {1} conversaciones, {2} plantillas",
+  "Settings.PurgeDemoNone": "No quedan datos de demostración"
 }

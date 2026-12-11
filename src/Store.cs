@@ -143,7 +143,8 @@ namespace MbnSmsNext
                                 Name = c.GetString("name", ""),
                                 Number = c.GetString("number", ""),
                                 Group = c.GetString("group", ""),
-                                Notes = c.GetString("notes", "")
+                                Notes = c.GetString("notes", ""),
+                                Demo = c.GetBool("demo", false)
                             });
                         }
                     }
@@ -157,7 +158,8 @@ namespace MbnSmsNext
                             {
                                 Id = t.GetString("id", NewId("t")),
                                 Title = t.GetString("title", ""),
-                                Body = t.GetString("body", "")
+                                Body = t.GetString("body", ""),
+                                Demo = t.GetBool("demo", false)
                             });
                         }
                     }
@@ -173,6 +175,7 @@ namespace MbnSmsNext
                             t.Pinned = th.GetBool("pinned", false);
                             t.Muted = th.GetBool("muted", false);
                             t.Unread = th.GetInt("unread", 0);
+                            t.Demo = th.GetBool("demo", false);
 
                             Json ms = th.GetArray("messages");
                             if (ms != null)
@@ -211,8 +214,8 @@ namespace MbnSmsNext
                 loaded = false;
             }
 
-            if (!loaded || (Threads.Count == 0 && Contacts.Count == 0 && Templates.Count == 0))
-                SeedDemo();
+            // 新装/空库不立刻播种：等知道有没有真实短信通道再决定（见 Shell.Initialize）。
+            NeedsFirstSeed = !loaded || (Threads.Count == 0 && Contacts.Count == 0 && Templates.Count == 0);
 
             SortThreads();
             RaiseChanged();
@@ -231,6 +234,7 @@ namespace MbnSmsNext
                 Json j = Json.NewObject();
                 j.Add("id", c.Id); j.Add("name", c.Name); j.Add("number", c.Number);
                 j.Add("group", c.Group); j.Add("notes", c.Notes);
+                if (c.Demo) j.Add("demo", true);
                 cs.Push(j);
             }
             root.Add("contacts", cs);
@@ -240,6 +244,7 @@ namespace MbnSmsNext
             {
                 Json j = Json.NewObject();
                 j.Add("id", t.Id); j.Add("title", t.Title); j.Add("body", t.Body);
+                if (t.Demo) j.Add("demo", true);
                 ts.Push(j);
             }
             root.Add("templates", ts);
@@ -253,6 +258,7 @@ namespace MbnSmsNext
                 j.Add("pinned", t.Pinned);
                 j.Add("muted", t.Muted);
                 j.Add("unread", t.Unread);
+                if (t.Demo) j.Add("demo", true);
                 Json ms = Json.NewArray();
                 foreach (SmsMessage m in t.Messages)
                 {
@@ -636,24 +642,157 @@ namespace MbnSmsNext
 
         // ------------------------------------------------------------------ demo
 
+        /// <summary>True when the data file was missing or empty — the caller decides whether to seed demo content.</summary>
+        public bool NeedsFirstSeed { get; set; }
+
+        /// <summary>True when anything still carries the demo flag.</summary>
+        // ------------------------------------------------------- demo signatures
+        // Old builds seeded the same fixtures without the demo flag, so recognise
+        // them by content. Only exact matches are treated as demo data.
+
+        private static readonly string[] SeedNumbers = {
+            "+8613800138000", "+8613922446688", "+8618677889900", "+79012234455", "10086", "+8613755662211"
+        };
+
+        private static readonly string[,] SeedContacts = {
+            { "林晓", "+86 138 0013 8000" },
+            { "陈可", "+86 139 2244 6688" },
+            { "Li Wei", "+86 186 7788 9900" },
+            { "Anna Petrova", "+7 901 223 4455" },
+            { "10086", "10086" },
+            { "快递小哥", "+86 137 5566 2211" }
+        };
+
+        private static readonly string[,] SeedTemplates = {
+            { "会议提醒", "您好，提醒您今天 15:00 的项目会议，会议室 B-302。如无法参加请提前告知，谢谢。" },
+            { "验证码转发", "验证码已收到，稍后处理。" },
+            { "已到家", "我已经到家了，路上一切顺利，勿念。" }
+        };
+
+        private static readonly string[] SeedBodies = {
+            "今天降温了，出门记得加件外套。",
+            "顺便把伞带上，下午可能有雨。",
+            "好的，我出门前看一下天气。",
+            "嗯嗯，晚上回来吃饭吗？",
+            "我炖了汤 🍲",
+            "明天的评审材料我发你邮箱了，麻烦看一下第 3 页的接口时序。",
+            "收到，我今晚过一遍，有问题直接标注在文档里。",
+            "好，辛苦。",
+            "【中国移动】您本月已使用流量 12.4GB，剩余 7.6GB。回复 CXLL 查询详情。",
+            "Hi! The parcel arrived this morning, everything looks good. Thank you!",
+            "Great, glad to hear it. Let me know if anything is missing.",
+            "合同盖章版已寄出，单号 SF1234567890，预计后天送达。"
+        };
+
+        private static bool IsSeedContact(Contact c)
+        {
+            if (c == null) return false;
+            if (c.Demo) return true;
+            string number = NormalizeNumber(c.Number);
+            for (int i = 0; i < SeedContacts.GetLength(0); i++)
+            {
+                if (c.Name == SeedContacts[i, 0] && number == NormalizeNumber(SeedContacts[i, 1])) return true;
+            }
+            return false;
+        }
+
+        private static bool IsSeedTemplate(Template t)
+        {
+            if (t == null) return false;
+            if (t.Demo) return true;
+            for (int i = 0; i < SeedTemplates.GetLength(0); i++)
+            {
+                if (t.Title == SeedTemplates[i, 0] && t.Body == SeedTemplates[i, 1]) return true;
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// A conversation counts as seeded only when its number is one of the fixtures
+        /// and every single message matches a fixture body — any real message keeps it.
+        /// </summary>
+        private static bool IsSeedThread(Thread t)
+        {
+            if (t == null) return false;
+            if (t.Demo) return true;
+            if (t.Messages.Count == 0) return false;
+            string number = NormalizeNumber(t.Number);
+            bool known = false;
+            for (int i = 0; i < SeedNumbers.Length; i++)
+            {
+                if (number == SeedNumbers[i]) { known = true; break; }
+            }
+            if (!known) return false;
+            for (int i = 0; i < t.Messages.Count; i++)
+            {
+                string body = t.Messages[i].Body ?? "";
+                bool hit = false;
+                for (int k = 0; k < SeedBodies.Length; k++)
+                {
+                    if (body == SeedBodies[k]) { hit = true; break; }
+                }
+                if (!hit) return false;
+            }
+            return true;
+        }
+
+        /// <summary>True when anything still looks like seeded demo content.</summary>
+        public bool HasDemoData
+        {
+            get
+            {
+                for (int i = 0; i < Threads.Count; i++) if (IsSeedThread(Threads[i])) return true;
+                for (int i = 0; i < Contacts.Count; i++) if (IsSeedContact(Contacts[i])) return true;
+                for (int i = 0; i < Templates.Count; i++) if (IsSeedTemplate(Templates[i])) return true;
+                return false;
+            }
+        }
+
+        /// <summary>Delete every seeded demo contact/conversation/template; real data is never touched.</summary>
+        public void PurgeDemoData(out int threads, out int contacts, out int templates)
+        {
+            threads = 0; contacts = 0; templates = 0;
+            for (int i = Threads.Count - 1; i >= 0; i--)
+            {
+                if (!IsSeedThread(Threads[i])) continue;
+                Threads.RemoveAt(i); threads++;
+            }
+            for (int i = Contacts.Count - 1; i >= 0; i--)
+            {
+                if (!IsSeedContact(Contacts[i])) continue;
+                Contacts.RemoveAt(i); contacts++;
+            }
+            for (int i = Templates.Count - 1; i >= 0; i--)
+            {
+                if (!IsSeedTemplate(Templates[i])) continue;
+                Templates.RemoveAt(i); templates++;
+            }
+            if (threads + contacts + templates > 0)
+            {
+                Log.Info("清除演示数据: 会话 " + threads + " / 联系人 " + contacts + " / 模板 " + templates);
+                _dirty = true;
+                Save();
+                RaiseChanged();
+            }
+        }
         public void SeedDemo()
         {
             Log.Info("写入演示数据");
             Settings.DemoMode = true;
 
-            Contacts.Add(new Contact { Id = NewId("c"), Name = "林晓", Number = "+86 138 0013 8000", Group = "家人", Notes = "常用联系人" });
-            Contacts.Add(new Contact { Id = NewId("c"), Name = "陈可", Number = "+86 139 2244 6688", Group = "同事", Notes = "项目对接" });
-            Contacts.Add(new Contact { Id = NewId("c"), Name = "Li Wei", Number = "+86 186 7788 9900", Group = "客户", Notes = "" });
-            Contacts.Add(new Contact { Id = NewId("c"), Name = "Anna Petrova", Number = "+7 901 223 4455", Group = "海外", Notes = "" });
-            Contacts.Add(new Contact { Id = NewId("c"), Name = "10086", Number = "10086", Group = "服务", Notes = "运营商客服" });
-            Contacts.Add(new Contact { Id = NewId("c"), Name = "快递小哥", Number = "+86 137 5566 2211", Group = "", Notes = "" });
+            Contacts.Add(new Contact { Demo = true, Id = NewId("c"), Name = "林晓", Number = "+86 138 0013 8000", Group = "家人", Notes = "常用联系人" });
+            Contacts.Add(new Contact { Demo = true, Id = NewId("c"), Name = "陈可", Number = "+86 139 2244 6688", Group = "同事", Notes = "项目对接" });
+            Contacts.Add(new Contact { Demo = true, Id = NewId("c"), Name = "Li Wei", Number = "+86 186 7788 9900", Group = "客户", Notes = "" });
+            Contacts.Add(new Contact { Demo = true, Id = NewId("c"), Name = "Anna Petrova", Number = "+7 901 223 4455", Group = "海外", Notes = "" });
+            Contacts.Add(new Contact { Demo = true, Id = NewId("c"), Name = "10086", Number = "10086", Group = "服务", Notes = "运营商客服" });
+            Contacts.Add(new Contact { Demo = true, Id = NewId("c"), Name = "快递小哥", Number = "+86 137 5566 2211", Group = "", Notes = "" });
 
-            Templates.Add(new Template { Id = NewId("t"), Title = "会议提醒", Body = "您好，提醒您今天 15:00 的项目会议，会议室 B-302。如无法参加请提前告知，谢谢。" });
-            Templates.Add(new Template { Id = NewId("t"), Title = "验证码转发", Body = "验证码已收到，稍后处理。" });
-            Templates.Add(new Template { Id = NewId("t"), Title = "已到家", Body = "我已经到家了，路上一切顺利，勿念。" });
+            Templates.Add(new Template { Demo = true, Id = NewId("t"), Title = "会议提醒", Body = "您好，提醒您今天 15:00 的项目会议，会议室 B-302。如无法参加请提前告知，谢谢。" });
+            Templates.Add(new Template { Demo = true, Id = NewId("t"), Title = "验证码转发", Body = "验证码已收到，稍后处理。" });
+            Templates.Add(new Template { Demo = true, Id = NewId("t"), Title = "已到家", Body = "我已经到家了，路上一切顺利，勿念。" });
 
             DateTime now = DateTime.Now;
-            Thread t1 = new Thread { Number = "+86 138 0013 8000", Name = "林晓", Pinned = true, Unread = 2 };
+            Thread t1 = new Thread { Demo = true, Number = "+86 138 0013 8000", Name = "林晓", Pinned = true, Unread = 2 };
             AddIncomingHistory(t1, "今天降温了，出门记得加件外套。", now.AddHours(-3).AddMinutes(-12), 0);
             AddIncomingHistory(t1, "顺便把伞带上，下午可能有雨。", now.AddHours(-3).AddMinutes(-10), 0);
             t1.Messages.Add(OutgoingFor("好的，我出门前看一下天气。", now.AddHours(-3).AddMinutes(-4)));
@@ -661,22 +800,22 @@ namespace MbnSmsNext
             AddIncomingHistory(t1, "我炖了汤 🍲", now.AddHours(-1).AddMinutes(-18), 0);
             Threads.Add(t1);
 
-            Thread t2 = new Thread { Number = "+86 139 2244 6688", Name = "陈可", Unread = 0 };
+            Thread t2 = new Thread { Demo = true, Number = "+86 139 2244 6688", Name = "陈可", Unread = 0 };
             AddIncomingHistory(t2, "明天的评审材料我发你邮箱了，麻烦看一下第 3 页的接口时序。", now.AddDays(-1).AddHours(-2), 0);
             t2.Messages.Add(OutgoingFor("收到，我今晚过一遍，有问题直接标注在文档里。", now.AddDays(-1).AddHours(-2).AddMinutes(6)));
             AddIncomingHistory(t2, "好，辛苦。", now.AddDays(-1).AddHours(-2).AddMinutes(8), 0);
             Threads.Add(t2);
 
-            Thread t3 = new Thread { Number = "10086", Name = "10086", Unread = 0 };
+            Thread t3 = new Thread { Demo = true, Number = "10086", Name = "10086", Unread = 0 };
             AddIncomingHistory(t3, "【中国移动】您本月已使用流量 12.4GB，剩余 7.6GB。回复 CXLL 查询详情。", now.AddDays(-2).AddHours(-5), 0);
             Threads.Add(t3);
 
-            Thread t4 = new Thread { Number = "+7 901 223 4455", Name = "Anna Petrova", Unread = 0 };
+            Thread t4 = new Thread { Demo = true, Number = "+7 901 223 4455", Name = "Anna Petrova", Unread = 0 };
             AddIncomingHistory(t4, "Hi! The parcel arrived this morning, everything looks good. Thank you!", now.AddDays(-4), 1);
             t4.Messages.Add(OutgoingFor("Great, glad to hear it. Let me know if anything is missing.", now.AddDays(-4).AddMinutes(20), 1));
             Threads.Add(t4);
 
-            Thread t5 = new Thread { Number = "+86 186 7788 9900", Name = "Li Wei", Unread = 0 };
+            Thread t5 = new Thread { Demo = true, Number = "+86 186 7788 9900", Name = "Li Wei", Unread = 0 };
             AddIncomingHistory(t5, "合同盖章版已寄出，单号 SF1234567890，预计后天送达。", now.AddDays(-6), 0);
             Threads.Add(t5);
 

@@ -267,5 +267,10 @@
   "Tray.MuteSound": "靜音提示音",
   "Tray.UnmuteSound": "開啟提示音",
   "Tray.MutedToast": "提示音已靜音",
-  "Tray.UnmutedToast": "提示音已開啟"
+  "Tray.UnmutedToast": "提示音已開啟",
+  "Settings.PurgeDemo": "示範資料",
+  "Settings.PurgeDemoHint": "清除內建的範例對話、聯絡人和範本；真實資料不受影響。",
+  "Settings.PurgeDemoButton": "清除示範資料",
+  "Settings.PurgeDemoDone": "已清除示範資料：{0} 位聯絡人、{1} 個對話、{2} 個範本",
+  "Settings.PurgeDemoNone": "目前沒有示範資料"
 }

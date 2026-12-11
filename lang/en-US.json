@@ -270,5 +270,10 @@
   "Tray.MuteSound": "Mute sound",
   "Tray.UnmuteSound": "Unmute sound",
   "Tray.MutedToast": "Sound muted",
-  "Tray.UnmutedToast": "Sound on"
+  "Tray.UnmutedToast": "Sound on",
+  "Settings.PurgeDemo": "Demo data",
+  "Settings.PurgeDemoHint": "Remove the built-in sample conversations, contacts and templates. Your real data is untouched.",
+  "Settings.PurgeDemoButton": "Remove demo data",
+  "Settings.PurgeDemoDone": "Demo data removed: {0} contacts, {1} conversations, {2} templates",
+  "Settings.PurgeDemoNone": "No demo data left"
 }

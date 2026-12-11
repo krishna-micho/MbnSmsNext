@@ -11,7 +11,16 @@ namespace MbnSmsNext
         public const string MutexName = "MbnSmsNext.SingleInstance";
         public const string EventName = "MbnSmsNext.ShowWindow";
         public static int TestNotify;
+        public static string StartPage = "";
         public static int TestMerge;
+
+        public static string ParseString(string[] args, string flag)
+        {
+            if (args == null) return "";
+            int index = Array.IndexOf(args, flag);
+            if (index < 0 || index + 1 >= args.Length) return "";
+            return args[index + 1];
+        }
 
         private static int ParseCount(string[] args, string flag)
         {
@@ -33,6 +42,7 @@ namespace MbnSmsNext
             App.ShowTrayMenu = args != null && Array.IndexOf(args, "--menu") >= 0;
             Program.TestNotify = ParseCount(args, "--test-notify");
             Program.TestMerge = args != null && Array.IndexOf(args, "--merge") >= 0 ? 1 : 0;
+        Program.StartPage = ParseString(args, "--page");
 
             if (args != null && args.Length >= 2 && args[0] == "--autostart")
             {

@@ -267,5 +267,10 @@
   "Tray.MuteSound": "通知音を消音",
   "Tray.UnmuteSound": "通知音をオン",
   "Tray.MutedToast": "通知音を消音しました",
-  "Tray.UnmutedToast": "通知音をオンにしました"
+  "Tray.UnmutedToast": "通知音をオンにしました",
+  "Settings.PurgeDemo": "デモデータ",
+  "Settings.PurgeDemoHint": "内蔵のサンプル会話・連絡先・テンプレートを削除します。実際のデータは変更されません。",
+  "Settings.PurgeDemoButton": "デモデータを削除",
+  "Settings.PurgeDemoDone": "デモデータを削除しました：連絡先 {0} 件、会話 {1} 件、テンプレート {2} 件",
+  "Settings.PurgeDemoNone": "デモデータはありません"
 }
