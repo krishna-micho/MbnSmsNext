@@ -275,5 +275,7 @@
   "Settings.PurgeDemoHint": "清除内置的示例会话、联系人和模板；真实数据不会受影响。",
   "Settings.PurgeDemoButton": "清除演示数据",
   "Settings.PurgeDemoDone": "已清除演示数据：{0} 位联系人、{1} 个会话、{2} 个模板",
-  "Settings.PurgeDemoNone": "当前没有演示数据"
+  "Settings.PurgeDemoNone": "当前没有演示数据",
+  "Settings.ImportHistory": "导入历史短信",
+  "Settings.ImportHistoryHint": "启动时读取模组里已保存的短信并合并到会话；关闭后只接收新短信"
 }

@@ -18,6 +18,7 @@ namespace MbnSmsNext
         public bool ConfirmSend = false;
         public bool SendWithEnter = false;     // Enter sends, Shift+Enter newline
         public bool DemoMode = true;           // simulated modem when no device is present
+        public bool ImportHistory = true;      // pull the messages already stored on the modem
         public bool AutoStart = false;
         public bool ShowPreviewInToast = true;
         public bool QuietHours = false;        // silence toasts / balloons inside the window
@@ -53,6 +54,7 @@ namespace MbnSmsNext
             s.QuietTo = j.GetInt("quietTo", s.QuietTo);
             s.SoundName = j.GetString("soundName", s.SoundName);
             s.SoundPath = j.GetString("soundPath", s.SoundPath);
+            s.ImportHistory = j.GetBool("importHistory", s.ImportHistory);
             s.SmsDeviceId = j.GetString("smsDevice", s.SmsDeviceId);
             s.WindowWidth = j.GetInt("windowWidth", (int)s.WindowWidth);
             s.WindowHeight = j.GetInt("windowHeight", (int)s.WindowHeight);
@@ -83,6 +85,7 @@ namespace MbnSmsNext
             j.Add("soundName", SoundName);
             j.Add("soundPath", SoundPath);
             j.Add("smsDevice", SmsDeviceId);
+            j.Add("importHistory", ImportHistory);
             j.Add("windowWidth", (int)WindowWidth);
             j.Add("windowHeight", (int)WindowHeight);
             return j;

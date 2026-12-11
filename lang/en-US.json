@@ -275,5 +275,7 @@
   "Settings.PurgeDemoHint": "Remove the built-in sample conversations, contacts and templates. Your real data is untouched.",
   "Settings.PurgeDemoButton": "Remove demo data",
   "Settings.PurgeDemoDone": "Demo data removed: {0} contacts, {1} conversations, {2} templates",
-  "Settings.PurgeDemoNone": "No demo data left"
+  "Settings.PurgeDemoNone": "No demo data left",
+  "Settings.ImportHistory": "Import stored messages",
+  "Settings.ImportHistoryHint": "On startup read the messages already stored on the modem and merge them into conversations; off means only new SMS are received"
 }

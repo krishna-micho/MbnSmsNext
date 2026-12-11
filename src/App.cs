@@ -62,6 +62,12 @@ namespace MbnSmsNext
             }
 
 #if DEBUG
+            if (args != null && Array.IndexOf(args, "--smsdump") >= 0)
+            {
+                Cli.DumpSms(30);
+                Environment.Exit(0);
+                return;
+            }
             if (args != null && args.Length >= 2 && args[0] == "--tray-icon")
             {                // 调试图标：把托盘“普通”和“有未读”两帧导出，方便确认闪烁效果
                 try
@@ -126,6 +132,18 @@ namespace MbnSmsNext
     /// <summary>Headless helpers so the SMS stack can be exercised from a script.</summary>
     public static class Cli
     {
+        public static int DumpSms(int max)
+        {
+            WinSmsProvider p = WinSmsProvider.TryStart();
+            if (p == null)
+            {
+                Console.WriteLine("no sms device");
+                return 2;
+            }
+            string dump = p.DumpStore(max);
+            Console.WriteLine(dump);
+            return 0;
+        }
         public static int Send(string number, string body)
         {
             Log.Info("CLI 发送: " + Log.Num(number) + " :: " + Log.Body(body));

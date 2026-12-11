@@ -242,6 +242,18 @@
                 <ColumnDefinition Width="Auto"/>
               </Grid.ColumnDefinitions>
               <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                <TextBlock x:Name="RowImportHistory" Style="{StaticResource RowTitle}" Text="导入历史短信" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                <TextBlock x:Name="RowImportHistoryHint" Style="{StaticResource RowHint}" Text="启动时读取模组里已保存的短信并合并到会话；关闭后只接收新短信" Foreground="{DynamicResource TextPrimaryBrush}"/>
+              </StackPanel>
+              <ToggleButton x:Name="ImportHistoryToggle" Grid.Column="1" Style="{StaticResource ToggleSwitch}"
+                            VerticalAlignment="Center"/>
+            </Grid>
+            <Grid Style="{StaticResource Row}" Margin="0,0,0,10">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+              </Grid.ColumnDefinitions>
+              <StackPanel Grid.Column="0" VerticalAlignment="Center">
                 <TextBlock x:Name="RowVerbose" Style="{StaticResource RowTitle}" Text="诊断日志" Foreground="{DynamicResource TextPrimaryBrush}"/>
                 <TextBlock x:Name="RowVerboseHint" Style="{StaticResource RowHint}" Text="记录完整号码与短信正文到日志，仅在排查问题时打开" Foreground="{DynamicResource TextPrimaryBrush}"/>
               </StackPanel>

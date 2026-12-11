@@ -121,6 +121,13 @@ Example content (6 contacts, 5 conversations, 3 templates) is only written on fi
 Upgrading from 2.0.9 or earlier: those records have no flag, so the app identifies them at startup by flag **or** content fingerprint and removes them (`清除演示数据: 会话 X / 联系人 Y / 模板 Z` in the log). A conversation survives as soon as it contains any real message, so genuine 10086 history is never touched.
 
 You can also clean up manually under **Settings → Data → Demo data → Clear demo data** (greyed out when there is nothing to clear).
+## Stored message import
+
+On startup the app reads the messages already stored on the modem (on by default; switch it off under **Settings → Data → Import stored messages**) and merges them into the matching conversations after decoding the GSM 03.38 PDU.
+
+Some firmware is not spec-compliant: DCS claims a UDH that is not there, UCS2 bodies are flagged as GSM7, and a few records carry extra leading bytes. The decoder therefore ignores DCS and tries every combination of "0–8 byte header offset × GSM7 / 8-bit / UCS2", keeping the reading that scores best as text — which also restores concatenated (UDH) messages.
+
+Numbers are normalised on import (spaces, dashes and brackets removed), all-zero or too-short placeholders are dropped, fragments are stitched by their reference number, and duplicates are judged by "number + body + time ±120 s", so restarts never create copies.
 ## Notifications
 
 On an incoming message, in this order (each can be turned off):

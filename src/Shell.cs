@@ -152,6 +152,7 @@ namespace MbnSmsNext
             SetupTray();
             Win.Activated += delegate { StopTrayFlash(); };
 
+            PersistSettingsOnce();
             Log.Info("shell: init-done");
             if (!string.IsNullOrEmpty(Program.StartPage)) ShowPage(Program.StartPage);
             Win.Closing += OnClosing;
@@ -586,12 +587,36 @@ namespace MbnSmsNext
         }
 
         /// <summary>Pulls whatever the modem already stored so the list is not empty on first run.</summary>
+        /// <summary>Strip formatting noise so "+86 138-0013-8000" and "+8613800138000" share one thread.</summary>
+        internal static string CleanNumber(string value)
+        {
+            if (string.IsNullOrEmpty(value)) return "";
+            string s = value.Trim();
+            System.Text.StringBuilder sb = new System.Text.StringBuilder(s.Length);
+            for (int i = 0; i < s.Length; i++)
+            {
+                char c = s[i];
+                if (c >= '0' && c <= '9') sb.Append(c);
+                else if (c == '+' && sb.Length == 0) sb.Append(c);
+            }
+            return sb.ToString();
+        }
+        /// <summary>Writes the settings file once at startup so newly added keys exist on disk.</summary>
+        private static bool _persisted;
+        private static void PersistSettingsOnce()
+        {
+            if (_persisted) return;
+            _persisted = true;
+            try { Store.Current.SaveNow(); }
+            catch (Exception ex) { Log.Warn("写入设置失败: " + ex.Message); }
+        }
         private void ImportHistory()
         {
+            if (!Store.Current.Settings.ImportHistory) { Log.Info("导入历史: 已在设置中关闭"); return; }
             System.Collections.Generic.List<IncomingSms> list;
             try
             {
-                list = Transport.Current.ReadHistory(50);
+                list = Transport.Current.ReadHistory(SmsImportLimit);
             }
             catch (Exception ex)
             {
@@ -603,19 +628,52 @@ namespace MbnSmsNext
             Win.Dispatcher.BeginInvoke(new Action(delegate
             {
                 int added = 0;
+                System.Collections.Generic.Dictionary<string, System.Text.StringBuilder> parts =
+                    new System.Collections.Generic.Dictionary<string, System.Text.StringBuilder>();
+                System.Collections.Generic.Dictionary<string, IncomingSms> head =
+                    new System.Collections.Generic.Dictionary<string, IncomingSms>();
+
                 for (int i = 0; i < list.Count; i++)
                 {
                     IncomingSms item = list[i];
                     if (item == null || string.IsNullOrEmpty(item.Body)) continue;
-                    string peer = string.IsNullOrEmpty(item.From) ? item.To : item.From;
-                    if (string.IsNullOrEmpty(peer)) continue;
+                    string peer = CleanNumber(string.IsNullOrEmpty(item.From) ? item.To : item.From);
+                    if (!IsUsableNumber(peer)) continue;
                     bool outgoing = string.IsNullOrEmpty(item.From);
+
+                    // Long SMS arrive as several records; stitch them back into one message.
+                    if (item.PartTotal > 1 && item.PartRef >= 0)
+                    {
+                        string key = peer + "|" + item.PartRef.ToString() + "|" + (outgoing ? "o" : "i");
+                        if (!parts.ContainsKey(key))
+                        {
+                            parts[key] = new System.Text.StringBuilder();
+                            head[key] = item;
+                        }
+                        parts[key].Append(item.Body);
+                        continue;
+                    }
+
                     if (Store.Current.HasRecent(peer, item.Body, item.Time, 120)) continue;
                     Thread th = Store.Current.GetOrCreateThread(peer);
                     if (outgoing) Store.Current.AddOutgoingHistory(th, item.Body, item.Time, 1);
                     else Store.Current.AddIncomingHistory(th, item.Body, item.Time, 1);
                     added++;
                 }
+
+                foreach (System.Collections.Generic.KeyValuePair<string, System.Text.StringBuilder> kv in parts)
+                {
+                    IncomingSms h = head[kv.Key];
+                    string peer = CleanNumber(string.IsNullOrEmpty(h.From) ? h.To : h.From);
+                    string body = kv.Value.ToString();
+                    if (!IsUsableNumber(peer) || body.Length == 0) continue;
+                    if (Store.Current.HasRecent(peer, body, h.Time, 120)) continue;
+                    Thread th = Store.Current.GetOrCreateThread(peer);
+                    if (string.IsNullOrEmpty(h.From)) Store.Current.AddOutgoingHistory(th, body, h.Time, 1);
+                    else Store.Current.AddIncomingHistory(th, body, h.Time, 1);
+                    added++;
+                }
+
                 Log.Info("导入历史: 写入 " + added + " 条");
                 if (added > 0)
                 {
@@ -625,6 +683,18 @@ namespace MbnSmsNext
             }));
         }
 
+        private const int SmsImportLimit = 200;
+
+        /// <summary>Short codes like 10086 are fine; all-zero placeholders and stray digits are not.</summary>
+        internal static bool IsUsableNumber(string number)
+        {
+            if (string.IsNullOrEmpty(number)) return false;
+            string digits = number.TrimStart('+');
+            if (digits.Length < 5) return false;
+            string trimmed = digits.Trim('0');
+            if (trimmed.Length == 0) return false;
+            return true;
+        }
         /// <summary>True when the local clock sits inside the quiet window (wraps midnight).</summary>
         public bool InQuietHours()
         {

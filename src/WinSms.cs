@@ -30,7 +30,180 @@ namespace MbnSmsNext
         public string To = "";
         public string Body = "";
         public DateTime Time = DateTime.Now;
+        public int PartRef = -1;
+        public int PartTotal = 1;
+        public int PartIndex = 0;
     }
+
+#if WINRT_SMS
+    /// <summary>
+    /// Turns a stored <see cref="ISmsMessage"/> into our plain model. WinRT surfaces three shapes:
+    /// the legacy <c>SmsTextMessage</c> class, the newer <c>SmsTextMessage2</c> (what most MBN
+    /// modems return today) and a raw <c>ISmsBinaryMessage</c> holding an undecoded TPDU.
+    /// </summary>
+    internal static class SmsMessageReader
+    {
+        public static IncomingSms Convert(ISmsMessage raw)
+        {
+            if (raw == null) return null;
+            IncomingSms item = new IncomingSms();
+            try
+            {
+                SmsTextMessage legacy = raw as SmsTextMessage;
+                if (legacy != null)
+                {
+                    item.From = Nz(legacy.From);
+                    item.To = Nz(legacy.To);
+                    item.Body = Nz(legacy.Body);
+                    item.Time = legacy.Timestamp.DateTime;
+                    return item;
+                }
+
+                ISmsTextMessage text = raw as ISmsTextMessage;
+                if (text != null && !(raw is ISmsBinaryMessage))
+                {
+                    item.From = Nz(text.From);
+                    item.To = SafeTo(text);
+                    item.Body = Nz(text.Body);
+                    item.Time = text.Timestamp.DateTime;
+                    return item;
+                }
+
+                // SmsTextMessage2 is not an ISmsTextMessage, so it needs its own branch.
+                string typeName = raw.GetType().FullName;
+                if (typeName != null && typeName.IndexOf("SmsTextMessage2", StringComparison.Ordinal) >= 0)
+                {
+                    object from = Prop(raw, "From");
+                    object to = Prop(raw, "To");
+                    object body = Prop(raw, "Body");
+                    object ts = Prop(raw, "Timestamp");
+                    item.From = Nz(from as string);
+                    item.To = Nz(to as string);
+                    item.Body = Nz(body as string);
+                    item.Time = ToLocal(ts);
+                    return item;
+                }
+
+                ISmsBinaryMessage bin = raw as ISmsBinaryMessage;
+                if (bin != null)
+                {
+                    byte[] data = BinaryData(bin);
+                    if (data != null && data.Length > 0)
+                    {
+                        SmsPdu.Decoded pdu = SmsPdu.Decode(BitConverter.ToString(data).Replace("-", ""));
+                        if (pdu.Ok && !string.IsNullOrEmpty(pdu.Body))
+                        {
+                            item.From = Nz(pdu.From);
+                            item.To = Nz(pdu.To);
+                            item.Body = pdu.Body;
+                            item.Time = pdu.Time == DateTime.MinValue ? DateTime.Now : pdu.Time;
+                            item.PartRef = pdu.PartRef;
+                            item.PartTotal = pdu.PartTotal < 1 ? 1 : pdu.PartTotal;
+                            item.PartIndex = pdu.PartIndex;
+                            return item;
+                        }
+                        Log.Warn("PDU 解码失败(" + typeName + ", " + data.Length + " 字节): " + pdu.Error + " hex=" + BitConverter.ToString(data).Replace("-", ""));
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Warn("解析存储短信失败(" + (raw == null ? "null" : raw.GetType().FullName) + "): " + ex.GetType().Name + " " + ex.Message);
+            }
+            return null;
+        }
+
+        /// <summary>One-line description used by the --smsdump diagnostic switch.</summary>
+        public static string Describe(ISmsMessage raw)
+        {
+            if (raw == null) return "<null>";
+            StringBuilder sb = new StringBuilder();
+            sb.Append(raw.GetType().Name);
+            try
+            {
+                object fmt = Prop(raw, "Format");
+                if (fmt != null) sb.Append(" format=").Append(fmt);
+                object mt = Prop(raw, "MessageType");
+                if (mt != null) sb.Append(" type=").Append(mt);
+                object st = Prop(raw, "Status");
+                if (st != null) sb.Append(" status=").Append(st);
+                object from = Prop(raw, "From");
+                object to = Prop(raw, "To");
+                object body = Prop(raw, "Body");
+                object ts = Prop(raw, "Timestamp");
+                if (from != null) sb.Append(" from=").Append(Log.Num(from.ToString()));
+                if (to != null) sb.Append(" to=").Append(Log.Num(to.ToString()));
+                if (ts != null) sb.Append(" ts=").Append(ts);
+                if (body != null) sb.Append(" bodyLen=").Append((body.ToString() ?? "").Length);
+
+                ISmsBinaryMessage bin = raw as ISmsBinaryMessage;
+                if (bin != null)
+                {
+                    byte[] data = BinaryData(bin);
+                    sb.Append(" bytes=").Append(data == null ? 0 : data.Length);
+                    if (data != null && data.Length > 0)
+                    {
+                        sb.Append(" hex=").Append(BitConverter.ToString(data, 0, Math.Min(data.Length, 48)).Replace("-", ""));
+                        SmsPdu.Decoded pdu = SmsPdu.Decode(BitConverter.ToString(data).Replace("-", ""));
+                        sb.Append(" pduOk=").Append(pdu.Ok)
+                          .Append(" err=").Append(pdu.Error)
+                          .Append(" pduFrom=").Append(Log.Num(pdu.From))
+                          .Append(" pduBody=").Append(Log.Body(pdu.Body));
+                    }
+                }
+            }
+            catch (Exception ex) { sb.Append(" <").Append(ex.GetType().Name).Append('>'); }
+            return sb.ToString();
+        }
+
+        private static object Prop(object o, string name)
+        {
+            try
+            {
+                System.Reflection.PropertyInfo pi = o.GetType().GetProperty(name);
+                return pi == null ? null : pi.GetValue(o, null);
+            }
+            catch { return null; }
+        }
+
+        private static DateTime ToLocal(object value)
+        {
+            if (value == null) return DateTime.Now;
+            if (value is DateTimeOffset) return ((DateTimeOffset)value).LocalDateTime;
+            if (value is DateTime) return (DateTime)value;
+            return DateTime.Now;
+        }
+
+        private static byte[] BinaryData(ISmsBinaryMessage bin)
+        {
+            try
+            {
+                System.Reflection.MethodInfo mi = bin.GetType().GetMethod("GetData", Type.EmptyTypes);
+                if (mi == null) return null;
+                object r = mi.Invoke(bin, null);
+                if (r is byte[]) return (byte[])r;
+                if (r == null) return null;
+                // IBuffer fallback
+                System.Reflection.PropertyInfo len = r.GetType().GetProperty("Length");
+                System.Reflection.MethodInfo toArray = typeof(System.Runtime.InteropServices.WindowsRuntime.WindowsRuntimeBufferExtensions).GetMethod("ToArray");
+                if (len != null && toArray != null)
+                {
+                    return (byte[])toArray.MakeGenericMethod(typeof(byte)).Invoke(null, new object[] { r });
+                }
+            }
+            catch (Exception ex) { Log.Warn("读取二进制短信失败: " + ex.Message); }
+            return null;
+        }
+
+        private static string Nz(string s) { return s == null ? "" : s; }
+
+        private static string SafeTo(ISmsTextMessage text)
+        {
+            try { return text.To == null ? "" : text.To; }
+            catch { return ""; }
+        }
+    }
+#endif
 
 #if WINRT_SMS
     /// <summary>
@@ -166,6 +339,32 @@ namespace MbnSmsNext
             return _listeners.Count > 0 || _sender != null;
         }
 
+        /// <summary>Diagnostic: print what Windows actually returns for stored messages.</summary>
+        public string DumpStore(int max)
+        {
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < _listeners.Count; i++)
+            {
+                SmsDevice dev = _listeners[i];
+                if (dev == null) continue;
+                try
+                {
+                    SmsDeviceMessageStore store = dev.MessageStore;
+                    if (store == null) { sb.AppendLine("store=null"); continue; }
+                    IReadOnlyList<ISmsMessage> msgs = store.GetMessagesAsync(SmsMessageFilter.All).AsTask().Result;
+                    sb.AppendLine("count=" + (msgs == null ? 0 : msgs.Count));
+                    if (msgs == null) continue;
+                    for (int k = 0; k < msgs.Count && k < max; k++)
+                    {
+                        sb.AppendLine("[" + k + "] " + SmsMessageReader.Describe(msgs[k]));
+                    }
+                    break;
+                }
+                catch (Exception ex) { sb.AppendLine("read failed: " + ex.Message); }
+            }
+            Log.Info("SMSDUMP\n" + sb.ToString());
+            return sb.ToString();
+        }
         /// <summary>Reads operator / registration / signal / ids from the MBN interface (best effort).</summary>
         private void ReadMbn()
         {
@@ -436,42 +635,7 @@ else if (Match(line, "Roaming", "漫游"))
 
         private static IncomingSms Convert(ISmsMessage raw)
         {
-            if (raw == null) return null;
-            IncomingSms item = new IncomingSms();
-            try
-            {
-                SmsTextMessage legacy = raw as SmsTextMessage;
-                if (legacy != null)
-                {
-                    item.From = legacy.From == null ? "" : legacy.From;
-                    item.To = legacy.To == null ? "" : legacy.To;
-                    item.Body = legacy.Body == null ? "" : legacy.Body;
-                    item.Time = legacy.Timestamp.DateTime;
-                    return item;
-                }
-                ISmsTextMessage text = raw as ISmsTextMessage;
-                if (text != null)
-                {
-                    item.From = text.From == null ? "" : text.From;
-                    item.To = SafeTo(text);
-                    item.Body = text.Body == null ? "" : text.Body;
-                    item.Time = text.Timestamp.DateTime;
-                    return item;
-                }
-                ISmsBinaryMessage bin = raw as ISmsBinaryMessage;
-                if (bin != null && bin.Format == SmsDataFormat.GsmSubmit)
-                {
-                    item.From = "";
-                    item.Body = "";
-                    item.Time = DateTime.Now;
-                    return item;
-                }
-            }
-            catch (Exception ex)
-            {
-                Log.Warn("解析存储短信失败(" + raw.GetType().FullName + "): " + Inner(ex));
-            }
-            return null;
+            return SmsMessageReader.Convert(raw);
         }
 
         private static string SafeTo(ISmsTextMessage text)
@@ -702,42 +866,7 @@ else if (Match(line, "Roaming", "漫游"))
 
         private static IncomingSms Convert(ISmsMessage raw)
         {
-            if (raw == null) return null;
-            IncomingSms item = new IncomingSms();
-            try
-            {
-                SmsTextMessage legacy = raw as SmsTextMessage;
-                if (legacy != null)
-                {
-                    item.From = legacy.From == null ? "" : legacy.From;
-                    item.To = legacy.To == null ? "" : legacy.To;
-                    item.Body = legacy.Body == null ? "" : legacy.Body;
-                    item.Time = legacy.Timestamp.DateTime;
-                    return item;
-                }
-                ISmsTextMessage text = raw as ISmsTextMessage;
-                if (text != null)
-                {
-                    item.From = text.From == null ? "" : text.From;
-                    item.To = SafeTo(text);
-                    item.Body = text.Body == null ? "" : text.Body;
-                    item.Time = text.Timestamp.DateTime;
-                    return item;
-                }
-                ISmsBinaryMessage bin = raw as ISmsBinaryMessage;
-                if (bin != null && bin.Format == SmsDataFormat.GsmSubmit)
-                {
-                    item.From = "";
-                    item.Body = "";
-                    item.Time = DateTime.Now;
-                    return item;
-                }
-            }
-            catch (Exception ex)
-            {
-                Log.Warn("解析存储短信失败(" + raw.GetType().FullName + "): " + Inner(ex));
-            }
-            return null;
+            return SmsMessageReader.Convert(raw);
         }
 
         private static string SafeTo(ISmsTextMessage text)

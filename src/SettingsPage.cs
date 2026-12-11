@@ -18,7 +18,7 @@ namespace MbnSmsNext
         private readonly Button _sysBtn, _lightBtn, _darkBtn;
         private readonly WrapPanel _accentPanel;
         private readonly ComboBox _langBox;
-        private readonly ToggleButton _confirm, _enter, _notify, _demo, _quiet, _startup, _verbose, _sound;
+        private readonly ToggleButton _confirm, _enter, _notify, _demo, _quiet, _startup, _verbose, _sound, _import;
         private readonly ComboBox _soundBox;
         private readonly Button _soundTest;
         private readonly Button _closeTray, _closeExit;
@@ -51,6 +51,7 @@ namespace MbnSmsNext
             _demo = Ui.Name<ToggleButton>(_root, "DemoToggle");
             _quiet = Ui.Name<ToggleButton>(_root, "QuietToggle");
             _verbose = Ui.Name<ToggleButton>(_root, "VerboseToggle");
+        _import = Ui.Name<ToggleButton>(_root, "ImportHistoryToggle");
             _quietFrom = Ui.Name<ComboBox>(_root, "QuietFromBox");
             _quietTo = Ui.Name<ComboBox>(_root, "QuietToBox");
             _sound = Ui.Name<ToggleButton>(_root, "SoundToggle");
@@ -98,6 +99,13 @@ namespace MbnSmsNext
                 if (_loading) return;
                 _s.LogVerbose = _verbose.IsChecked == true;
                 Log.Verbose = _s.LogVerbose;
+                Save();
+            };
+
+            _import.Click += delegate
+            {
+                if (_loading) return;
+                _s.ImportHistory = _import.IsChecked == true;
                 Save();
             };
             _quietFrom.SelectionChanged += delegate
@@ -217,6 +225,8 @@ namespace MbnSmsNext
             SetText("RowMinHint", "Settings.MinimizeToTrayHint");
 
             UpdateCloseHint();
+            SetText("RowImportHistory", "Settings.ImportHistory");
+            SetText("RowImportHistoryHint", "Settings.ImportHistoryHint");
             SetText("RowVerbose", "Settings.LogTitle");
             SetText("RowVerboseHint", "Settings.LogHint");
             SetText("RowDemo", "Settings.DemoMode");
@@ -367,7 +377,8 @@ namespace MbnSmsNext
                 _quiet.IsChecked = _s.QuietHours;
                 _sound.IsChecked = _s.NotifySound;
                 SelectSoundItem();
-                _verbose.IsChecked = _s.LogVerbose;
+                _import.IsChecked = _s.ImportHistory;
+            _verbose.IsChecked = _s.LogVerbose;
                 _quietFrom.SelectedIndex = Math.Max(0, Math.Min(23, _s.QuietFrom));
                 _quietTo.SelectedIndex = Math.Max(0, Math.Min(23, _s.QuietTo));
                 StyleThemeButtons();
