@@ -16,3 +16,7 @@ tools/git/
 obj/
 bin/
 *.bak
+
+# 本地备份：重装仓库用的发行版资产与 bundle
+tools/release-assets/
+tools/repo-bundle/
