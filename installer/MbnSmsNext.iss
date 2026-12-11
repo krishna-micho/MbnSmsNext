@@ -1,4 +1,4 @@
-﻿; MbnSms Next - Inno Setup 6 脚本
+; MbnSms Next - Inno Setup 6 脚本
 ; 编译（64 位安装包）：iscc.exe installer\MbnSmsNext.iss
 ; 编译（32 位安装包）：iscc.exe /DARCH=x86 installer\MbnSmsNext.iss
 ; 两者都编：          powershell -File installer\build-installer.ps1
@@ -6,7 +6,7 @@
 ; 注意：安装包里的 exe 应先由 pack.ps1 生成到 dist\，或直接指向 build\MbnSmsNext.exe
 
 #define AppName "MbnSms Next"
-#define AppVersion "2.1.0"
+#define AppVersion "2.1.1"
 #define AppPublisher "Krishna Micho"
 #define AppUrl "https://github.com/krishna-micho"
 #define AppExe "MbnSmsNext.exe"

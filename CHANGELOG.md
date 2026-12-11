@@ -6,6 +6,13 @@ All notable changes to MbnSms Next are recorded here. The format follows
 
 [English](CHANGELOG.md) · [简体中文](CHANGELOG.zh-CN.md)
 
+## [2.1.1] — 2026-12-11
+
+### 原生窗口动效
+
+- 窗口从“无边框弹窗”恢复成标准顶层窗口：`WindowStyle=None` 下 WPF 不写 `WS_CAPTION`，DWM 因此把它当成弹窗，最小化 / 还原 / 最大化都没有系统过渡动画。现在启动时补回 `WS_CAPTION | WS_THICKFRAME | WS_SYSMENU | WS_MINIMIZEBOX | WS_MAXIMIZEBOX`，并清掉 `DWMWA_TRANSITIONS_FORCEDISABLED`，三个动作都回到 Windows 默认动效（缩放/淡入淡出与系统设置一致）。
+- 顺手修掉无边框窗口最大化的老毛病：系统会把窗口撑到“工作区 + 边框厚度”，四边各裁掉约 7~9 像素。现在最大化时按真实差值给根视觉补内边距，标题栏、右侧面板、底部设备卡都完整可见，任务栏也不再被盖住。
+- 还原时内边距清零，窗口回到最大化前的尺寸与位置；`Win+↑/↓/←/→` 贴边、双击标题栏最大化同样走系统路径。
 ## [2.1.0] — 2026-12-11
 
 ### 历史短信导入（PDU 解码）

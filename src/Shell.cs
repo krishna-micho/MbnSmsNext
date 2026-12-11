@@ -101,6 +101,7 @@ namespace MbnSmsNext
             _toastText = (TextBlock)Win.FindName("ToastText");
             _newMessageText = (TextBlock)Win.FindName("NewMessageText");
             BrandIconRefresh();
+            Win.SourceInitialized += delegate { NativeAnim.Enable(Win); };
 
             BuildNav();
             WireWindow();
@@ -160,6 +161,21 @@ namespace MbnSmsNext
             Win.StateChanged += delegate
             {
                 _maxGlyph.Text = Win.WindowState == WindowState.Maximized ? "\uE923" : "\uE922";
+                WindowFix.ApplyMaximizePadding(Win);
+
+                // 无边框窗口最大化会按“全屏 + 边框”铺开，超出工作区把内容裁掉；
+                // 用工作区尺寸夹住，位置随 WPF 的窗口管理回到工作区左上角。
+                if (Win.WindowState == WindowState.Maximized)
+                {
+                    Rect wa = SystemParameters.WorkArea;
+                    Win.MaxWidth = wa.Width;
+                    Win.MaxHeight = wa.Height;
+                }
+                else
+                {
+                    Win.MaxWidth = double.PositiveInfinity;
+                    Win.MaxHeight = double.PositiveInfinity;
+                }
             };
         }
 
