@@ -1,4 +1,4 @@
-name: ci
+﻿name: ci
 
 # 每次推送/PR 都从零构建一次，证明仓库内容可以产出可运行的二进制。
 # 这条流水线不签名、不发版，只上传产物供核查。
@@ -23,6 +23,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Privacy gate (no images / no phone numbers)
+        shell: pwsh
+        run: ./tools/check-no-pii.ps1
       - name: Show toolchain
         shell: pwsh
         run: |
