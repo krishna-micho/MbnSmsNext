@@ -30,6 +30,8 @@ namespace MbnSmsNext
         private readonly TextBlock _headerInitial;
         private readonly Button _pinBtn;
         private readonly TextBlock _pinGlyph;
+        private readonly Button _blockBtn;
+        private readonly TextBlock _blockGlyph;
         private readonly Button _muteBtn;
         private readonly TextBlock _muteGlyph;
         private readonly Button _markAllBtn;
@@ -79,6 +81,8 @@ namespace MbnSmsNext
             _headerInitial = (TextBlock)_root.FindName("HeaderInitial");
             _pinBtn = (Button)_root.FindName("PinBtn");
             _pinGlyph = (TextBlock)_root.FindName("PinGlyph");
+            _blockBtn = (Button)_root.FindName("BlockBtn");
+            _blockGlyph = (TextBlock)_root.FindName("BlockGlyph");
             _muteBtn = (Button)_root.FindName("MuteBtn");
             _muteGlyph = (TextBlock)_root.FindName("MuteGlyph");
             _markAllBtn = (Button)_root.FindName("MarkAllBtn");
@@ -121,6 +125,7 @@ namespace MbnSmsNext
 
             ((Button)_root.FindName("DeleteBtn")).Click += delegate { DeleteCurrent(); };
             _pinBtn.Click += delegate { TogglePin(); };
+            _blockBtn.Click += delegate { ToggleBlock(); };
             _muteBtn.Click += delegate { ToggleMute(); };
             _markAllBtn.Click += delegate
             {
@@ -553,6 +558,38 @@ namespace MbnSmsNext
             Ui.Foreground(_pinGlyph, _current.Pinned ? "AccentBrush" : "TextSecondaryBrush");
             Store.Current.SortThreads();
             _view.Refresh();
+        }
+
+        /// <summary>Re-evaluate the blacklist for every conversation (cheap; called after settings change).</summary>
+        internal void UpdateBlockedMarks()
+        {
+            for (int i = 0; i < Store.Current.Threads.Count; i++)
+            {
+                Thread t = Store.Current.Threads[i];
+                t.Blocked = Store.Current.IsBlocked(t.Number);
+            }
+        }
+
+        private void RefreshBlockState(Thread t)
+        {
+            bool blocked = t != null && Store.Current.IsBlocked(t.Number);
+            if (t != null) t.Blocked = blocked;
+            _blockGlyph.Text = blocked ? "\uE72E" : "\uE8F8";
+            Ui.Foreground(_blockGlyph, blocked ? "DangerBrush" : "TextSecondaryBrush");
+            _blockBtn.ToolTip = blocked ? Loc.T("Msg.Unblock") : Loc.T("Msg.Block");
+        }
+
+        private void ToggleBlock()
+        {
+            if (_current == null) return;
+            Thread t = _current;
+            bool blocked = Store.Current.IsBlocked(t.Number);
+            if (blocked) Store.Current.UnblockNumber(t.Number);
+            else Store.Current.BlockNumber(t.Number);
+            RefreshBlockState(t);
+            _shell.Toast(blocked ? Loc.T("Msg.Unblock") : Loc.T("Msg.Block"),
+                Loc.F(blocked ? "Msg.UnblockedBody" : "Msg.BlockedBody", t.DisplayName), DialogKind.Info);
+            UpdateBlockedMarks();
         }
 
         private void ToggleMute()

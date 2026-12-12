@@ -277,5 +277,19 @@
   "Settings.PurgeDemoDone": "Демо-данные удалены: контактов {0}, переписок {1}, шаблонов {2}",
   "Settings.PurgeDemoNone": "Демо-данных нет",
   "Settings.ImportHistory": "Импорт сохранённых сообщений",
-  "Settings.ImportHistoryHint": "При запуске читать сообщения, уже сохранённые на модеме, и объединять их с переписками; выкл. — только новые SMS"
+  "Settings.ImportHistoryHint": "При запуске читать сообщения, уже сохранённые на модеме, и объединять их с переписками; выкл. — только новые SMS",
+  "Settings.Blacklist": "Чёрный список",
+  "Settings.BlacklistHint": "Номера из списка приходят молча: без уведомлений и без непрочитанных, но сообщения сохраняются.",
+  "Settings.BlacklistAdd": "Добавить",
+  "Settings.BlacklistPlaceholder": "Введите номер и нажмите Enter",
+  "Settings.BlacklistEmpty": "Пока нет заблокированных номеров.",
+  "Settings.BlacklistAdded": "Заблокирован {0}",
+  "Settings.BlacklistExists": "{0} уже заблокирован",
+  "Settings.BlacklistBad": "Введите минимум 5 цифр",
+  "Settings.BlacklistRemove": "Разблокировать",
+  "Settings.BlacklistRemoved": "Разблокирован {0}",
+  "Msg.Block": "Заблокировать номер",
+  "Msg.Unblock": "Разблокировать",
+  "Msg.BlockedBody": "Номер заблокирован: сообщения приходят молча",
+  "Msg.UnblockedBody": "Разблокировано: уведомления снова включены"
 }

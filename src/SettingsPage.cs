@@ -23,6 +23,10 @@ namespace MbnSmsNext
         private readonly Button _soundTest;
         private readonly Button _closeTray, _closeExit;
         private readonly ComboBox _quietFrom, _quietTo;
+        private readonly TextBox _blockBox;
+        private readonly Button _blockAdd;
+        private readonly StackPanel _blockList;
+        private readonly TextBlock _blockEmpty;
         private readonly TextBlock _title, _subtitle;
 
 
@@ -54,6 +58,10 @@ namespace MbnSmsNext
         _import = Ui.Name<ToggleButton>(_root, "ImportHistoryToggle");
             _quietFrom = Ui.Name<ComboBox>(_root, "QuietFromBox");
             _quietTo = Ui.Name<ComboBox>(_root, "QuietToBox");
+            _blockBox = Ui.Name<TextBox>(_root, "BlockBox");
+            _blockAdd = Ui.Name<Button>(_root, "BlockAddBtn");
+            _blockList = Ui.Name<StackPanel>(_root, "BlockList");
+            _blockEmpty = Ui.Name<TextBlock>(_root, "BlockEmpty");
             _sound = Ui.Name<ToggleButton>(_root, "SoundToggle");
             _soundBox = Ui.Name<ComboBox>(_root, "SoundBox");
             _soundTest = Ui.Name<Button>(_root, "SoundTestBtn");
@@ -100,6 +108,12 @@ namespace MbnSmsNext
                 _s.LogVerbose = _verbose.IsChecked == true;
                 Log.Verbose = _s.LogVerbose;
                 Save();
+            };
+
+            _blockAdd.Click += delegate { AddBlocked(); };
+            _blockBox.KeyDown += delegate(object s2, System.Windows.Input.KeyEventArgs k)
+            {
+                if (k.Key == System.Windows.Input.Key.Enter) { AddBlocked(); k.Handled = true; }
             };
 
             _import.Click += delegate
@@ -151,6 +165,91 @@ namespace MbnSmsNext
 
         // -------------------------------------------------------------- texts
         /// <summary>关闭行为：直接写入设置并立即生效（下次关闭窗口照此执行）。</summary>
+        // --------------------------------------------------------- blacklist
+        private void AddBlocked()
+        {
+            string raw = (_blockBox.Text ?? "").Trim();
+            if (raw.Length == 0) return;
+            string norm = Store.NormalizeNumber(raw);
+            if (norm.Length < 5)
+            {
+                _shell.Toast(Loc.T("Settings.Blacklist"), Loc.T("Settings.BlacklistBad"), DialogKind.Warning);
+                return;
+            }
+            if (Store.Current.BlockNumber(norm))
+            {
+                _shell.Toast(Loc.T("Settings.Blacklist"), Loc.F("Settings.BlacklistAdded", norm), DialogKind.Success);
+            }
+            else
+            {
+                _shell.Toast(Loc.T("Settings.Blacklist"), Loc.F("Settings.BlacklistExists", norm), DialogKind.Info);
+            }
+            _blockBox.Text = "";
+            RefreshBlacklist();
+            if (_shell.Messages != null) _shell.Messages.UpdateBlockedMarks();
+        }
+
+        internal void RefreshBlacklist()
+        {
+            if (_blockList == null) return;
+            _blockList.Children.Clear();
+            List<string> list = _s.Blacklist;
+            for (int i = 0; i < list.Count; i++)
+            {
+                string number = list[i];
+                Grid row = new Grid();
+                row.Margin = new Thickness(0, 0, 0, 6);
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+                StackPanel left = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+                TextBlock glyph = new TextBlock();
+                glyph.Text = "\uE72E";
+                glyph.FontFamily = (System.Windows.Media.FontFamily)Application.Current.Resources["IconFont"];
+                glyph.FontSize = 12;
+                glyph.Margin = new Thickness(0, 1, 8, 0);
+                glyph.VerticalAlignment = VerticalAlignment.Center;
+                Ui.Foreground(glyph, "DangerBrush");
+                TextBlock label = new TextBlock();
+                label.Text = Fmt.ShortNumber(number);
+                label.FontSize = 13;
+                label.VerticalAlignment = VerticalAlignment.Center;
+                Ui.Foreground(label, "TextPrimaryBrush");
+                left.Children.Add(glyph);
+                left.Children.Add(label);
+                Grid.SetColumn(left, 0);
+                row.Children.Add(left);
+
+                Button remove = new Button();
+                remove.Style = (Style)Application.Current.Resources["IconButton"];
+                remove.ToolTip = Loc.T("Settings.BlacklistRemove");
+                remove.Tag = number;
+                TextBlock rg = new TextBlock();
+                rg.Text = "\uE74D";
+                rg.FontFamily = (System.Windows.Media.FontFamily)Application.Current.Resources["IconFont"];
+                rg.FontSize = 12;
+                Ui.Foreground(rg, "TextSecondaryBrush");
+                remove.Content = rg;
+                remove.Click += delegate(object sender, RoutedEventArgs e)
+                {
+                    Button b = sender as Button;
+                    if (b == null) return;
+                    string n = b.Tag as string;
+                    if (Store.Current.UnblockNumber(n))
+                        _shell.Toast(Loc.T("Settings.Blacklist"), Loc.F("Settings.BlacklistRemoved", Store.NormalizeNumber(n)), DialogKind.Info);
+                    RefreshBlacklist();
+                    if (_shell.Messages != null) _shell.Messages.UpdateBlockedMarks();
+                };
+                Grid.SetColumn(remove, 1);
+                row.Children.Add(remove);
+
+                _blockList.Children.Add(row);
+            }
+
+            _blockEmpty.Text = list.Count == 0 ? Loc.T("Settings.BlacklistEmpty") : "";
+            _blockEmpty.Visibility = list.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        }
+
         private void SetCloseAction(string action)
         {
             _s.CloseAction = action;
@@ -231,6 +330,11 @@ namespace MbnSmsNext
             SetText("RowVerboseHint", "Settings.LogHint");
             SetText("RowDemo", "Settings.DemoMode");
             SetText("RowDemoHint", "Settings.DemoHint");
+
+            SetText("SecBlocklist", "Settings.Blacklist");
+            SetText("RowBlocklistHint", "Settings.BlacklistHint");
+            _blockAdd.Content = Loc.T("Settings.BlacklistAdd");
+            _blockBox.Tag = Loc.T("Settings.BlacklistPlaceholder");
 
             SetText("SecData", "Settings.Data");
             SetText("DataPathLabel", "Settings.DataPath");
@@ -389,6 +493,7 @@ namespace MbnSmsNext
             {
 
             _loading = false;
+            RefreshBlacklist();
             }
         }
 

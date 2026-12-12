@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Windows.Media;
 
 namespace MbnSmsNext
@@ -27,6 +28,7 @@ namespace MbnSmsNext
         public string SoundName = "default";     // built-in preset id, or "custom"
         public string SoundPath = "";           // absolute path when SoundName == "custom"
         public string SmsDeviceId = "";        // preferred WinRT SMS device, empty = default
+        public List<string> Blacklist = new List<string>();   // normalized numbers whose messages stay silent
         public double WindowWidth = 1180;
         public double WindowHeight = 760;
 
@@ -56,6 +58,8 @@ namespace MbnSmsNext
             s.SoundPath = j.GetString("soundPath", s.SoundPath);
             s.ImportHistory = j.GetBool("importHistory", s.ImportHistory);
             s.SmsDeviceId = j.GetString("smsDevice", s.SmsDeviceId);
+            Json bl = j.GetArray("blacklist");
+            if (bl != null) foreach (Json e in bl.Items) { string v = e.StringValue; if (!string.IsNullOrEmpty(v)) s.Blacklist.Add(v); }
             s.WindowWidth = j.GetInt("windowWidth", (int)s.WindowWidth);
             s.WindowHeight = j.GetInt("windowHeight", (int)s.WindowHeight);
             return s;
@@ -85,6 +89,9 @@ namespace MbnSmsNext
             j.Add("soundName", SoundName);
             j.Add("soundPath", SoundPath);
             j.Add("smsDevice", SmsDeviceId);
+            Json blOut = Json.NewArray();
+            foreach (string n in Blacklist) blOut.Push(Json.Str(n));
+            j.Add("blacklist", blOut);
             j.Add("importHistory", ImportHistory);
             j.Add("windowWidth", (int)WindowWidth);
             j.Add("windowHeight", (int)WindowHeight);

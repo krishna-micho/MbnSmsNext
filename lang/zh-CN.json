@@ -277,5 +277,19 @@
   "Settings.PurgeDemoDone": "已清除演示数据：{0} 位联系人、{1} 个会话、{2} 个模板",
   "Settings.PurgeDemoNone": "当前没有演示数据",
   "Settings.ImportHistory": "导入历史短信",
-  "Settings.ImportHistoryHint": "启动时读取模组里已保存的短信并合并到会话；关闭后只接收新短信"
+  "Settings.ImportHistoryHint": "启动时读取模组里已保存的短信并合并到会话；关闭后只接收新短信",
+  "Settings.Blacklist": "黑名单",
+  "Settings.BlacklistHint": "黑名单里的号码来信不提醒、不计未读，但仍保存在会话里。",
+  "Settings.BlacklistAdd": "添加",
+  "Settings.BlacklistPlaceholder": "输入号码，回车添加",
+  "Settings.BlacklistEmpty": "还没有拦截任何号码。",
+  "Settings.BlacklistAdded": "已拦截 {0}",
+  "Settings.BlacklistExists": "{0} 已在黑名单里",
+  "Settings.BlacklistBad": "请输入至少 5 位号码",
+  "Settings.BlacklistRemove": "移出黑名单",
+  "Settings.BlacklistRemoved": "已解除拦截 {0}",
+  "Msg.Block": "拦截此号码",
+  "Msg.Unblock": "解除拦截",
+  "Msg.BlockedBody": "已拦截该号码，来信将不再提醒",
+  "Msg.UnblockedBody": "已解除拦截，来信会正常提醒"
 }

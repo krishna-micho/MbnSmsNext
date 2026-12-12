@@ -154,6 +154,7 @@ namespace MbnSmsNext
             Win.Activated += delegate { StopTrayFlash(); };
 
             PersistSettingsOnce();
+            Messages.UpdateBlockedMarks();
             Log.Info("shell: init-done");
             if (!string.IsNullOrEmpty(Program.StartPage)) ShowPage(Program.StartPage);
             Win.Closing += OnClosing;
@@ -162,20 +163,6 @@ namespace MbnSmsNext
             {
                 _maxGlyph.Text = Win.WindowState == WindowState.Maximized ? "\uE923" : "\uE922";
                 WindowFix.ApplyMaximizePadding(Win);
-
-                // 无边框窗口最大化会按“全屏 + 边框”铺开，超出工作区把内容裁掉；
-                // 用工作区尺寸夹住，位置随 WPF 的窗口管理回到工作区左上角。
-                if (Win.WindowState == WindowState.Maximized)
-                {
-                    Rect wa = SystemParameters.WorkArea;
-                    Win.MaxWidth = wa.Width;
-                    Win.MaxHeight = wa.Height;
-                }
-                else
-                {
-                    Win.MaxWidth = double.PositiveInfinity;
-                    Win.MaxHeight = double.PositiveInfinity;
-                }
             };
         }
 
@@ -591,6 +578,17 @@ namespace MbnSmsNext
                     if (added == null) return;
                     Thread t = Store.Current.FindThread(e.From);
                     if (t == null) return;
+                    // 黑名单：照常入库，但不弹通知、不闪托盘、不计未读
+                    if (Store.Current.IsBlocked(e.From))
+                    {
+                        added.IsRead = true;
+                        if (t.Unread > 0) t.Unread = 0;
+                        UpdateBadges();
+                        Messages.OnIncoming(t);
+                        Log.Info("黑名单来信已静默");
+                        return;
+                    }
+
                     UpdateBadges();
                     NotifyIncoming(t, t.Messages[t.Messages.Count - 1]);
                     Messages.OnIncoming(t);

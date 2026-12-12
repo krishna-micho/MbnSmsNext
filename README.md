@@ -147,7 +147,7 @@ Program icon, title-bar mark, tray icon and flashing icon are all rendered by on
 
 ## Search and message actions
 
-- **Global search** — typing searches the bodies of every conversation (case-insensitive, up to 300 hits) and shows a result list with peer, snippet, time and direction; clicking a hit opens that conversation and scrolls to the message.
+- **Blacklist** — *Settings → Data → Blacklist* blocks a number silently: no toast, no sound, no tray flash and no unread badge, while the message itself is still stored in its conversation. A red lock marks the conversation, and the conversation header has a one-click *Block this number* / *Unblock* toggle. Numbers are normalised, so the same number written with or without its country code matches.- **Global search** — typing searches the bodies of every conversation (case-insensitive, up to 300 hits) and shows a result list with peer, snippet, time and direction; clicking a hit opens that conversation and scrolls to the message.
 - **Context menu** — copy, view full text, forward (opens a new message pre-filled), resend for failed messages.
 - **Double click** — view the full text.
 

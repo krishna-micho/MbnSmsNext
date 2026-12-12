@@ -184,6 +184,17 @@ namespace MbnSmsNext
 
         /// <summary>True for conversations created by the demo seed.</summary>
         public bool Demo { get; set; }
+
+        private bool _blocked;
+
+        /// <summary>Transient: number is in the blacklist (not persisted on the thread).</summary>
+        public bool Blocked
+        {
+            get { return _blocked; }
+            set { if (Set(ref _blocked, value, "Blocked")) { Raise("BlockedMark"); } }
+        }
+
+        public string BlockedMark { get { return _blocked ? "\uE72E" : ""; } }
         public ObservableCollection<SmsMessage> Messages { get; private set; }
 
         public string Name

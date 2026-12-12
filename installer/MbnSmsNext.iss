@@ -6,7 +6,7 @@
 ; 注意：安装包里的 exe 应先由 pack.ps1 生成到 dist\，或直接指向 build\MbnSmsNext.exe
 
 #define AppName "MbnSms Next"
-#define AppVersion "2.1.1"
+#define AppVersion "2.1.2"
 #define AppPublisher "Krishna Micho"
 #define AppUrl "https://github.com/krishna-micho"
 #define AppExe "MbnSmsNext.exe"

@@ -58,6 +58,9 @@
           <StackPanel Orientation="Horizontal">
             <TextBlock Text="{Binding DisplayName}" FontSize="13.5" FontWeight="SemiBold"
                        TextTrimming="CharacterEllipsis" MaxWidth="150" Foreground="{DynamicResource TextPrimaryBrush}"/>
+            <TextBlock Text="{Binding BlockedMark}" FontFamily="{StaticResource IconFont}" FontSize="10"
+                       Margin="5,1,0,0" VerticalAlignment="Center"
+                       Foreground="{DynamicResource DangerBrush}"/>
             <TextBlock Text="&#xE840;" FontFamily="{StaticResource IconFont}" FontSize="10" Margin="6,0,0,0"
                        VerticalAlignment="Center" Foreground="{DynamicResource TextTertiaryBrush}"
                        Visibility="{Binding Pinned, Converter={StaticResource BoolToVis}}"/>
@@ -271,7 +274,11 @@
           <Button x:Name="PinBtn" Style="{StaticResource IconButton}" ToolTip="置顶">
             <TextBlock x:Name="PinGlyph" Text="&#xE718;" FontFamily="{StaticResource IconFont}" FontSize="13"/>
           </Button>
-          <Button x:Name="MuteBtn" Style="{StaticResource IconButton}" ToolTip="静音">
+          <Button x:Name="BlockBtn" Style="{StaticResource IconButton}" ToolTip="加入黑名单">
+          <TextBlock x:Name="BlockGlyph" Text="&#xE72E;" FontFamily="{StaticResource IconFont}" FontSize="13"
+                     Foreground="{DynamicResource TextSecondaryBrush}"/>
+        </Button>
+        <Button x:Name="MuteBtn" Style="{StaticResource IconButton}" ToolTip="静音">
             <TextBlock x:Name="MuteGlyph" Text="&#xE74F;" FontFamily="{StaticResource IconFont}" FontSize="13"/>
           </Button>
           <Button x:Name="DeleteBtn" Style="{StaticResource IconButton}" ToolTip="删除会话">

@@ -330,6 +330,52 @@ namespace MbnSmsNext
             return sb.ToString();
         }
 
+        /// <summary>黑名单：命中后该号码的来信只入库，不提醒、不计未读。</summary>
+        public bool IsBlocked(string number)
+        {
+            string n = NormalizeNumber(number);
+            if (string.IsNullOrEmpty(n)) return false;
+            List<string> list = Settings.Blacklist;
+            if (list == null) return false;
+            string bare = Stripped(n);
+            for (int i = 0; i < list.Count; i++)
+            {
+                string e = Stripped(NormalizeNumber(list[i]));
+                if (e.Length == 0) continue;
+                if (e == bare) return true;
+                if (e.Length >= 7 && bare.Length >= e.Length && bare.EndsWith(e, StringComparison.Ordinal)) return true;
+            }
+            return false;
+        }
+
+        private static string Stripped(string digits)
+        {
+            if (string.IsNullOrEmpty(digits)) return "";
+            return digits.StartsWith("+") ? digits.Substring(1) : digits;
+        }
+
+        /// <summary>加入黑名单，返回 false 表示本来就在里面。</summary>
+        public bool BlockNumber(string number)
+        {
+            string n = NormalizeNumber(number);
+            if (string.IsNullOrEmpty(n)) return false;
+            if (IsBlocked(n)) return false;
+            Settings.Blacklist.Add(n);
+            SaveNow();
+            return true;
+        }
+
+        public bool UnblockNumber(string number)
+        {
+            string n = NormalizeNumber(number);
+            List<string> list = Settings.Blacklist;
+            for (int i = list.Count - 1; i >= 0; i--)
+            {
+                if (Stripped(NormalizeNumber(list[i])) == Stripped(n)) { list.RemoveAt(i); SaveNow(); return true; }
+            }
+            return false;
+        }
+
         public string NameFor(string number)
         {
             Contact c = FindContact(number);
