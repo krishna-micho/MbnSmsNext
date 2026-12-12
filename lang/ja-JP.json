@@ -291,5 +291,10 @@
   "Msg.BlockedBody": "この番号をブロックしました（通知なし）",
   "Msg.UnblockedBody": "ブロックを解除しました",
   "Settings.ImportHistory": "SMS 履歴を読み込む",
-  "Settings.ImportHistoryHint": "起動時にモジュール内の保存済み SMS を読み取り、会話に統合します。オフの場合は新着 SMS のみ受信"
+  "Settings.ImportHistoryHint": "起動時にモジュール内の保存済み SMS を読み取り、会話に統合します。オフの場合は新着 SMS のみ受信",
+  "Msg.CopyNumber": "Copy number",
+  "Msg.MarkRead": "Mark as read",
+  "Msg.ExportThread": "Export this conversation",
+  "Msg.Exported": "Exported",
+  "Msg.MarkUnread": "Mark as unread"
 }

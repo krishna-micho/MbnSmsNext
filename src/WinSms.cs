@@ -33,6 +33,12 @@ namespace MbnSmsNext
         public int PartRef = -1;
         public int PartTotal = 1;
         public int PartIndex = 0;
+
+        /// <summary>Stable id inside the modem message store (WinRT ISmsMessage.Id); 0 when unknown.</summary>
+        public uint ModuleId;
+
+        /// <summary>False when the modem gave no timestamp (we substituted "now"), so time must not key dedupe.</summary>
+        public bool TimeKnown = true;
     }
 
 #if WINRT_SMS
@@ -70,6 +76,7 @@ namespace MbnSmsNext
                 }
 
                 // SmsTextMessage2 is not an ISmsTextMessage, so it needs its own branch.
+                item.ModuleId = SafeId(raw);
                 string typeName = raw.GetType().FullName;
                 if (typeName != null && typeName.IndexOf("SmsTextMessage2", StringComparison.Ordinal) >= 0)
                 {
@@ -80,6 +87,7 @@ namespace MbnSmsNext
                     item.From = Nz(from as string);
                     item.To = Nz(to as string);
                     item.Body = Nz(body as string);
+                    item.TimeKnown = ts != null;
                     item.Time = ToLocal(ts);
                     return item;
                 }
@@ -96,6 +104,7 @@ namespace MbnSmsNext
                             item.From = Nz(pdu.From);
                             item.To = Nz(pdu.To);
                             item.Body = pdu.Body;
+                            item.TimeKnown = pdu.Time != DateTime.MinValue;
                             item.Time = pdu.Time == DateTime.MinValue ? DateTime.Now : pdu.Time;
                             item.PartRef = pdu.PartRef;
                             item.PartTotal = pdu.PartTotal < 1 ? 1 : pdu.PartTotal;
@@ -193,6 +202,19 @@ namespace MbnSmsNext
             }
             catch (Exception ex) { Log.Warn("读取二进制短信失败: " + ex.Message); }
             return null;
+        }
+
+        private static uint SafeId(object raw)
+        {
+            try
+            {
+                System.Reflection.PropertyInfo pi = raw.GetType().GetProperty("Id");
+                if (pi == null) return 0;
+                object v = pi.GetValue(raw, null);
+                if (v == null) return 0;
+                return System.Convert.ToUInt32(v);
+            }
+            catch { return 0; }
         }
 
         private static string Nz(string s) { return s == null ? "" : s; }

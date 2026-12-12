@@ -110,6 +110,8 @@ namespace MbnSmsNext
             _threadList.PreviewMouseMove += OnThreadHover;
             _threadList.MouseLeave += delegate { ClearHover(); };
             _threadList.AddHandler(Button.ClickEvent, new RoutedEventHandler(OnItemButtonClick));
+            _threadList.PreviewMouseRightButtonDown += OnThreadRightClick;
+            _threadList.PreviewMouseLeftButtonUp += OnThreadLeftClick;
 
             _search.TextChanged += delegate
             {
@@ -198,6 +200,13 @@ namespace MbnSmsNext
             ((Button)_root.FindName("DeleteBtn")).ToolTip = Loc.T("Msg.Delete");
             _templateBtn.ToolTip = Loc.T("Msg.Templates");
             UpdateComposer();
+        }
+
+        /// <summary>Reload the open conversation (used after batch/menu edits).</summary>
+        private void RefreshCurrentThread()
+        {
+            if (_current == null) return;
+            ShowThread(_current);
         }
 
         private void UpdateEmptyState()
@@ -364,6 +373,204 @@ namespace MbnSmsNext
             Store.Current.DeleteThread(t);
             _view.Refresh();
             _shell.UpdateBadges();
+        }
+
+        // ------------------------------------------------------ thread menu
+        private void OnThreadRightClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            if (_selecting) return;
+            System.Windows.DependencyObject src = e.OriginalSource as System.Windows.DependencyObject;
+            ListBoxItem item = null;
+            while (src != null && !ReferenceEquals(src, _threadList))
+            {
+                item = src as ListBoxItem;
+                if (item != null) break;
+                src = System.Windows.Media.VisualTreeHelper.GetParent(src);
+            }
+            Thread t = item == null ? null : item.DataContext as Thread;
+            if (t == null) return;
+            e.Handled = true;
+            _threadList.SelectedItem = t;
+            ContextMenu menu = BuildThreadMenu(t);
+            menu.PlacementTarget = _threadList;
+            menu.Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint;
+            menu.IsOpen = true;
+        }
+
+        /// <summary>Left click opens the row even when it is already the selected one.</summary>
+        private void OnThreadLeftClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            if (_selecting) return;
+            Thread t = ThreadUnder(e.OriginalSource);
+            if (t == null || ReferenceEquals(t, _current)) return;
+            _threadList.SelectedItem = t;
+            ShowThread(t);
+        }
+
+        private Thread ThreadUnder(object source)
+        {
+            System.Windows.DependencyObject src = source as System.Windows.DependencyObject;
+            while (src != null && !ReferenceEquals(src, _threadList))
+            {
+                ListBoxItem item = src as ListBoxItem;
+                if (item != null) return item.DataContext as Thread;
+                src = System.Windows.Media.VisualTreeHelper.GetParent(src);
+            }
+            return null;
+        }
+
+        private ContextMenu BuildThreadMenu(Thread t)
+        {
+            ContextMenu menu = new ContextMenu();
+            Contact known = Store.Current.FindContact(t.Number);
+
+            MenuItem contact = new MenuItem();
+            contact.Header = known == null ? Loc.T("Contacts.New") : Loc.T("Contacts.Edit");
+            contact.Click += delegate { EditThreadContact(t, known); };
+            menu.Items.Add(contact);
+
+            MenuItem copy = new MenuItem();
+            copy.Header = Loc.T("Msg.CopyNumber");
+            copy.Click += delegate
+            {
+                try { Clipboard.SetText(t.Number ?? ""); _shell.Toast(Loc.T("Common.Copied"), t.Number, DialogKind.Success); }
+                catch { }
+            };
+            menu.Items.Add(copy);
+            menu.Items.Add(new Separator());
+
+            bool hasUnread = false;
+            for (int i = 0; i < t.Messages.Count; i++) if (!t.Messages[i].IsRead) { hasUnread = true; break; }
+            MenuItem read = new MenuItem();
+            read.Header = hasUnread ? Loc.T("Msg.MarkRead") : Loc.T("Msg.MarkUnread");
+            read.Click += delegate
+            {
+                bool markRead = !hasUnread;
+                for (int i = 0; i < t.Messages.Count; i++) t.Messages[i].IsRead = markRead;
+                t.Unread = markRead ? 0 : t.Messages.Count;
+                Store.Current.SaveNow();
+                _view.Refresh();
+                _shell.UpdateBadges();
+                if (ReferenceEquals(t, _current)) RefreshCurrentThread();
+            };
+            menu.Items.Add(read);
+
+            MenuItem pin = new MenuItem();
+            pin.Header = t.Pinned ? Loc.T("Msg.Unpin") : Loc.T("Msg.Pin");
+            pin.Click += delegate
+            {
+                t.Pinned = !t.Pinned;
+                Store.Current.SortThreads();
+                Store.Current.SaveNow();
+                _view.Refresh();
+                if (ReferenceEquals(t, _current)) TogglePinGlyph();
+            };
+            menu.Items.Add(pin);
+
+            MenuItem mute = new MenuItem();
+            mute.Header = t.Muted ? Loc.T("Msg.Unmute") : Loc.T("Msg.Mute");
+            mute.Click += delegate
+            {
+                t.Muted = !t.Muted;
+                Store.Current.SaveNow();
+                _view.Refresh();
+                if (ReferenceEquals(t, _current)) ToggleMuteGlyph();
+            };
+            menu.Items.Add(mute);
+            menu.Items.Add(new Separator());
+
+            bool blocked = Store.Current.IsBlocked(t.Number);
+            MenuItem block = new MenuItem();
+            block.Header = blocked ? Loc.T("Msg.Unblock") : Loc.T("Msg.Block");
+            block.Click += delegate
+            {
+                if (blocked) Store.Current.UnblockNumber(t.Number);
+                else Store.Current.BlockNumber(t.Number);
+                UpdateBlockedMarks();
+                _view.Refresh();
+                if (ReferenceEquals(t, _current)) RefreshBlockState(t);
+                _shell.Toast(blocked ? Loc.T("Msg.Unblock") : Loc.T("Msg.Block"),
+                    Loc.F(blocked ? "Msg.UnblockedBody" : "Msg.BlockedBody", t.DisplayName), DialogKind.Info);
+            };
+            menu.Items.Add(block);
+
+            MenuItem export = new MenuItem();
+            export.Header = Loc.T("Msg.ExportThread");
+            export.Click += delegate { ExportThread(t); };
+            menu.Items.Add(export);
+            menu.Items.Add(new Separator());
+
+            MenuItem del = new MenuItem();
+            del.Header = Loc.T("Msg.Delete");
+            del.Click += delegate { DeleteThread(t); };
+            menu.Items.Add(del);
+            return menu;
+        }
+
+        private void TogglePinGlyph()
+        {
+            if (_current == null) return;
+            Ui.Foreground(_pinGlyph, _current.Pinned ? "AccentBrush" : "TextSecondaryBrush");
+        }
+
+        private void ToggleMuteGlyph()
+        {
+            if (_current == null) return;
+            Ui.Foreground(_muteGlyph, _current.Muted ? "AccentBrush" : "TextSecondaryBrush");
+        }
+
+        private void EditThreadContact(Thread t, Contact known)
+        {
+            string[] values = known == null
+                ? new string[] { "", t.Number ?? "", "", "" }
+                : new string[] { known.Name, known.Number, known.Group, known.Notes };
+            string[] result = Dialogs.EditTexts(_shell.Win,
+                known == null ? Loc.T("Contacts.New") : Loc.T("Contacts.Edit"),
+                new string[] { Loc.T("Contacts.Name"), Loc.T("Contacts.Number"), Loc.T("Contacts.Group"), Loc.T("Contacts.Notes") },
+                values, new bool[] { false, false, false, true });
+            if (result == null) return;
+            Contact c = known;
+            if (c == null)
+            {
+                c = new Contact();
+                c.Id = Store.Current.NewId("c");
+                Store.Current.Contacts.Add(c);
+            }
+            c.Name = result[0].Trim();
+            c.Number = result[1].Trim();
+            c.Group = result[2].Trim();
+            c.Notes = result[3].Trim();
+            t.Name = c.Name;
+            Store.Current.SaveNow();
+            _view.Refresh();
+            _shell.Toast(known == null ? Loc.T("Contacts.New") : Loc.T("Contacts.Edit"),
+                c.Name.Length > 0 ? c.Name : c.Number, DialogKind.Success);
+        }
+
+        private void ExportThread(Thread t)
+        {
+            try
+            {
+                string dir = System.IO.Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "MbnSmsNext");
+                System.IO.Directory.CreateDirectory(dir);
+                string safe = (t.Number ?? "unknown").Replace("+", "").Replace(" ", "");
+                string path = System.IO.Path.Combine(dir, safe + "-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".txt");
+                System.Text.StringBuilder sb = new System.Text.StringBuilder();
+                sb.AppendLine("# " + (t.DisplayName ?? "") + " " + (t.Number ?? ""));
+                for (int i = 0; i < t.Messages.Count; i++)
+                {
+                    SmsMessage m = t.Messages[i];
+                    sb.AppendLine("[" + m.Time.ToString("yyyy-MM-dd HH:mm:ss") + "] "
+                        + (m.Direction == "out" ? ">> " : "<< ") + (m.Body ?? ""));
+                }
+                System.IO.File.WriteAllText(path, sb.ToString(), System.Text.Encoding.UTF8);
+                _shell.Toast(Loc.T("Msg.Exported"), path, DialogKind.Success);
+            }
+            catch (Exception ex)
+            {
+                _shell.Toast(Loc.T("Msg.ExportThread"), ex.Message, DialogKind.Error);
+            }
         }
 
         // ------------------------------------------------------ select mode

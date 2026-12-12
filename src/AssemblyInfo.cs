@@ -10,6 +10,6 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyCulture("")]
 [assembly: ComVisible(false)]
 [assembly: Guid("7b1c2f24-2c1a-4f27-9a6c-4b8f0f5f2a11")]
-[assembly: AssemblyVersion("2.1.2.0")]
-[assembly: AssemblyFileVersion("2.1.2.0")]
+[assembly: AssemblyVersion("2.1.3.0")]
+[assembly: AssemblyFileVersion("2.1.3.0")]
 [assembly: AssemblyInformationalVersion("2.1.1 - inspired by Mobile Broadband SMS Toolkit (awx.black-it.eu)")]

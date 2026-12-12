@@ -291,5 +291,10 @@
   "Msg.BlockedBody": "Número bloqueado; los mensajes llegan en silencio",
   "Msg.UnblockedBody": "Desbloqueado; vuelven los avisos",
   "Settings.ImportHistory": "Importar historial de SMS",
-  "Settings.ImportHistoryHint": "Al iniciar, lee los SMS guardados en el módulo y los combina en las conversaciones; desactivado: solo SMS nuevos"
+  "Settings.ImportHistoryHint": "Al iniciar, lee los SMS guardados en el módulo y los combina en las conversaciones; desactivado: solo SMS nuevos",
+  "Msg.CopyNumber": "Copy number",
+  "Msg.MarkRead": "Mark as read",
+  "Msg.ExportThread": "Export this conversation",
+  "Msg.Exported": "Exported",
+  "Msg.MarkUnread": "Mark as unread"
 }

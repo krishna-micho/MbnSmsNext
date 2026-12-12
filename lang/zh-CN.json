@@ -291,5 +291,10 @@
   "Msg.Block": "拦截此号码",
   "Msg.Unblock": "解除拦截",
   "Msg.BlockedBody": "已拦截该号码，来信将不再提醒",
-  "Msg.UnblockedBody": "已解除拦截，来信会正常提醒"
+  "Msg.UnblockedBody": "已解除拦截，来信会正常提醒",
+  "Msg.CopyNumber": "复制号码",
+  "Msg.MarkRead": "标记为已读",
+  "Msg.ExportThread": "导出此会话",
+  "Msg.Exported": "已导出",
+  "Msg.MarkUnread": "标记为未读"
 }

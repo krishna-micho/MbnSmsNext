@@ -382,6 +382,37 @@ namespace MbnSmsNext
             return c != null && !string.IsNullOrEmpty(c.Name) ? c.Name : number;
         }
 
+        /// <summary>Old builds kept "+86..." and "86..." apart; fold such pairs into one thread.</summary>
+        public void MergeDuplicateThreads()
+        {
+            bool merged = false;
+            for (int i = Threads.Count - 1; i >= 0; i--)
+            {
+                Thread b = Threads[i];
+                string key = Normalize(b.Number);
+                if (key.Length == 0) continue;
+                for (int j = 0; j < i; j++)
+                {
+                    Thread a = Threads[j];
+                    if (Normalize(a.Number) != key) continue;
+                    for (int k = 0; k < b.Messages.Count; k++) a.Messages.Add(b.Messages[k]);
+                    System.Collections.Generic.List<SmsMessage> sorted =
+                        new System.Collections.Generic.List<SmsMessage>(a.Messages);
+                    sorted.Sort(delegate(SmsMessage x, SmsMessage y) { return x.Time.CompareTo(y.Time); });
+                    a.Messages.Clear();
+                    for (int s = 0; s < sorted.Count; s++) a.Messages.Add(sorted[s]);
+                    if (b.Unread > a.Unread) a.Unread = b.Unread;
+                    a.Pinned = a.Pinned || b.Pinned;
+                    a.Muted = a.Muted || b.Muted;
+                    if (a.Updated < b.Updated) a.Updated = b.Updated;
+                    Threads.RemoveAt(i);
+                    merged = true;
+                    break;
+                }
+            }
+            if (merged) { SortThreads(); Touch(); Log.Info("已合并重复会话"); }
+        }
+
         public Thread FindThread(string number)
         {
             string n = NormalizeNumber(number);

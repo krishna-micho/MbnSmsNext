@@ -309,9 +309,8 @@
             <RowDefinition Height="Auto"/>
           </Grid.RowDefinitions>
           <Grid Grid.Row="0">
-            <TextBox x:Name="Composer" MinHeight="40" MaxHeight="120" Background="Transparent"
-                     BorderThickness="0" Padding="0" FontSize="14" AcceptsReturn="True" TextWrapping="Wrap"
-                     VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto"
+            <TextBox x:Name="Composer" Style="{StaticResource ComposerBox}" MaxHeight="120" FontSize="14"
+                     AcceptsReturn="True" TextWrapping="Wrap"
                      SelectionBrush="{DynamicResource AccentBrush}"/>
             <TextBlock x:Name="ComposePlaceholder" IsHitTestVisible="False" FontSize="14" Margin="2,2,0,0"
                        Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Top"

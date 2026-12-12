@@ -291,5 +291,10 @@
   "Msg.BlockedBody": "차단되었습니다. 새 문자는 조용히 도착합니다",
   "Msg.UnblockedBody": "차단이 해제되었습니다",
   "Settings.ImportHistory": "SMS 기록 가져오기",
-  "Settings.ImportHistoryHint": "시작할 때 모듈에 저장된 SMS를 읽어 대화에 합칩니다. 끄면 새 SMS만 받습니다"
+  "Settings.ImportHistoryHint": "시작할 때 모듈에 저장된 SMS를 읽어 대화에 합칩니다. 끄면 새 SMS만 받습니다",
+  "Msg.CopyNumber": "Copy number",
+  "Msg.MarkRead": "Mark as read",
+  "Msg.ExportThread": "Export this conversation",
+  "Msg.Exported": "Exported",
+  "Msg.MarkUnread": "Mark as unread"
 }

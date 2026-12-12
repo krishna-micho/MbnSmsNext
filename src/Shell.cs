@@ -574,6 +574,40 @@ namespace MbnSmsNext
             {
                 try
                 {
+                    // Long SMS arrive as back-to-back records (sometimes with a segment index,
+                    // sometimes without); glue the continuation onto the previous bubble.
+                    {
+                        Thread prevThread = Store.Current.FindThread(e.From);
+                        if (prevThread != null && prevThread.Messages.Count > 0)
+                        {
+                            SmsMessage last = prevThread.Messages[prevThread.Messages.Count - 1];
+                            bool continuation = e.PartTotal > 1 && e.PartIndex > 1;
+                            if (!continuation)
+                                continuation = Math.Abs((e.Time - last.Time).TotalSeconds) <= 8
+                                    && (last.Body ?? "").Length >= 60
+                                    && !EndsSentence(last.Body);
+                            if (last.Direction == "in" && continuation)
+                            {
+                                last.Body = (last.Body ?? "") + e.Body;
+                                last.Time = e.Time;
+                                Store.Current.SaveNow();
+                                Log.Info("长短信拼接: " + e.From + " 新增 " + (e.Body ?? "").Length + " 字");
+                                if (Store.Current.IsBlocked(e.From))
+                                {
+                                    last.IsRead = true;
+                                    if (prevThread.Unread > 0) prevThread.Unread = 0;
+                                    UpdateBadges();
+                                    Messages.OnIncoming(prevThread);
+                                    return;
+                                }
+                                UpdateBadges();
+                                NotifyIncoming(prevThread, last);
+                                Messages.OnIncoming(prevThread);
+                                return;
+                            }
+                        }
+                    }
+
                     SmsMessage added = Store.Current.Receive(e.From, e.Body, 1, e.Time);
                     if (added == null) return;
                     Thread t = Store.Current.FindThread(e.From);
@@ -641,54 +675,52 @@ namespace MbnSmsNext
             if (list == null || list.Count == 0) return;
             Win.Dispatcher.BeginInvoke(new Action(delegate
             {
-                int added = 0;
-                System.Collections.Generic.Dictionary<string, System.Text.StringBuilder> parts =
-                    new System.Collections.Generic.Dictionary<string, System.Text.StringBuilder>();
-                System.Collections.Generic.Dictionary<string, IncomingSms> head =
-                    new System.Collections.Generic.Dictionary<string, IncomingSms>();
+                int added = 0, skipped = 0;
+                AppSettings st = Store.Current.Settings;
+                System.Collections.Generic.HashSet<string> known =
+                    new System.Collections.Generic.HashSet<string>(st.ImportedIds);
+                bool keysChanged = false;
 
-                for (int i = 0; i < list.Count; i++)
+                System.Collections.Generic.List<IncomingSms> merged = MergeSegments(list);
+                for (int d = 0; Log.Verbose && d < merged.Count; d++)
                 {
-                    IncomingSms item = list[i];
-                    if (item == null || string.IsNullOrEmpty(item.Body)) continue;
+                    IncomingSms dd = merged[d];
+                    Log.Info("导入明细[" + d + "]: peer=" + (string.IsNullOrEmpty(dd.From) ? dd.To : dd.From)
+                        + " id=" + dd.ModuleId + " tk=" + dd.TimeKnown + " t=" + dd.Time.ToString("MM-dd HH:mm:ss")
+                        + " len=" + (dd.Body == null ? 0 : dd.Body.Length) + " ref=" + dd.PartRef + "/" + dd.PartTotal
+                        + " body=" + (dd.Body == null ? "" : dd.Body.Substring(0, Math.Min(18, dd.Body.Length))));
+                }
+                for (int i = 0; i < merged.Count; i++)
+                {
+                    IncomingSms item = merged[i];
                     string peer = CleanNumber(string.IsNullOrEmpty(item.From) ? item.To : item.From);
-                    if (!IsUsableNumber(peer)) continue;
+                    if (!IsUsableNumber(peer) || string.IsNullOrEmpty(item.Body)) continue;
                     bool outgoing = string.IsNullOrEmpty(item.From);
 
-                    // Long SMS arrive as several records; stitch them back into one message.
-                    if (item.PartTotal > 1 && item.PartRef >= 0)
+                    string key = ImportKey(peer, item, outgoing);
+                    if (known.Contains(key)) { skipped++; continue; }
+                    // Fallback guard for records whose module id is unavailable.
+                    if (item.ModuleId == 0 && Store.Current.HasRecent(peer, item.Body, item.Time, 6))
                     {
-                        string key = peer + "|" + item.PartRef.ToString() + "|" + (outgoing ? "o" : "i");
-                        if (!parts.ContainsKey(key))
-                        {
-                            parts[key] = new System.Text.StringBuilder();
-                            head[key] = item;
-                        }
-                        parts[key].Append(item.Body);
-                        continue;
+                        known.Add(key); keysChanged = true; skipped++; continue;
                     }
 
-                    if (Store.Current.HasRecent(peer, item.Body, item.Time, 120)) continue;
                     Thread th = Store.Current.GetOrCreateThread(peer);
                     if (outgoing) Store.Current.AddOutgoingHistory(th, item.Body, item.Time, 1);
                     else Store.Current.AddIncomingHistory(th, item.Body, item.Time, 1);
-                    added++;
+                    known.Add(key); keysChanged = true; added++;
                 }
 
-                foreach (System.Collections.Generic.KeyValuePair<string, System.Text.StringBuilder> kv in parts)
+                if (keysChanged)
                 {
-                    IncomingSms h = head[kv.Key];
-                    string peer = CleanNumber(string.IsNullOrEmpty(h.From) ? h.To : h.From);
-                    string body = kv.Value.ToString();
-                    if (!IsUsableNumber(peer) || body.Length == 0) continue;
-                    if (Store.Current.HasRecent(peer, body, h.Time, 120)) continue;
-                    Thread th = Store.Current.GetOrCreateThread(peer);
-                    if (string.IsNullOrEmpty(h.From)) Store.Current.AddOutgoingHistory(th, body, h.Time, 1);
-                    else Store.Current.AddIncomingHistory(th, body, h.Time, 1);
-                    added++;
+                    st.ImportedIds.Clear();
+                    st.ImportedIds.AddRange(known);
+                    if (st.ImportedIds.Count > ImportIdLimit)
+                        st.ImportedIds.RemoveRange(0, st.ImportedIds.Count - ImportIdLimit);
+                    Store.Current.SaveNow();
                 }
 
-                Log.Info("导入历史: 写入 " + added + " 条");
+                Log.Info("导入历史: 写入 " + added + " 条，跳过 " + skipped + " 条");
                 if (added > 0)
                 {
                     UpdateBadges();
@@ -697,6 +729,112 @@ namespace MbnSmsNext
             }));
         }
 
+        private const int ImportIdLimit = 1200;
+
+        /// <summary>Stable key for one modem record (id + timestamp + direction + peer).</summary>
+        private static string ImportKey(string peer, IncomingSms item, bool outgoing)
+        {
+            string head = peer + "|" + (outgoing ? "o" : "i") + "|";
+            string body = "h" + StableHash(item.Body ?? "").ToString("X8");
+            bool timeStable = item.TimeKnown && (DateTime.Now - item.Time).TotalMinutes > 10;
+            string tail = item.ModuleId > 0 ? item.ModuleId.ToString() : body;
+            return head + tail + (timeStable ? "|" + item.Time.Ticks.ToString() : "|" + body);
+        }
+
+        /// <summary>FNV-1a, stable across processes (string.GetHashCode is not).</summary>
+        private static uint StableHash(string text)
+        {
+            uint hash = 2166136261;
+            if (text != null)
+                for (int i = 0; i < text.Length; i++)
+                {
+                    hash ^= text[i];
+                    hash *= 16777619;
+                }
+            return hash;
+        }
+
+        /// <summary>
+        /// Modems hand long SMS back as separate records. When the segments carry no reference
+        /// number we stitch them by peer + short gap + non-terminated ending.
+        /// </summary>
+        private static System.Collections.Generic.List<IncomingSms> MergeSegments(
+            System.Collections.Generic.List<IncomingSms> raw)
+        {
+            System.Collections.Generic.List<IncomingSms> ordered =
+                new System.Collections.Generic.List<IncomingSms>(raw);
+            ordered.Sort(delegate(IncomingSms a, IncomingSms b) { return a.Time.CompareTo(b.Time); });
+
+            System.Collections.Generic.List<IncomingSms> result =
+                new System.Collections.Generic.List<IncomingSms>();
+            System.Collections.Generic.Dictionary<string, IncomingSms> refHead =
+                new System.Collections.Generic.Dictionary<string, IncomingSms>();
+
+            IncomingSms open = null;
+            System.Text.StringBuilder buf = null;
+
+            Action flush = delegate
+            {
+                if (open == null) return;
+                if (buf != null && buf.Length > 0) open.Body = buf.ToString();
+                result.Add(open);
+                open = null; buf = null;
+            };
+
+            for (int i = 0; i < ordered.Count; i++)
+            {
+                IncomingSms item = ordered[i];
+                if (item == null || string.IsNullOrEmpty(item.Body)) continue;
+                string peer = CleanNumber(string.IsNullOrEmpty(item.From) ? item.To : item.From);
+                if (!IsUsableNumber(peer)) continue;
+
+                // Segments that expose a reference id: group them.
+                if (item.PartTotal > 1 && item.PartRef >= 0)
+                {
+                    string key = peer + "|" + item.PartRef.ToString() + "|" + (string.IsNullOrEmpty(item.From) ? "o" : "i");
+                    IncomingSms h;
+                    if (!refHead.TryGetValue(key, out h))
+                    {
+                        h = item;
+                        h.Body = "";
+                        refHead[key] = h;
+                        result.Add(h);
+                    }
+                    h.Body = (h.Body ?? "") + item.Body;
+                    continue;
+                }
+
+                bool sameOpen = open != null
+                    && open.TimeKnown && item.TimeKnown
+                    && (DateTime.Now - item.Time).TotalMinutes > 10
+                    && (DateTime.Now - open.Time).TotalMinutes > 10
+                    && CleanNumber(string.IsNullOrEmpty(open.From) ? open.To : open.From) == peer
+                    && string.IsNullOrEmpty(open.From) == string.IsNullOrEmpty(item.From)
+                    && (item.Time - open.Time).TotalSeconds <= 10
+                    && buf != null && buf.Length >= 60
+                    && !EndsSentence(buf.ToString());
+
+                if (sameOpen)
+                {
+                    buf.Append(item.Body);
+                    continue;
+                }
+
+                flush();
+                open = item;
+                buf = new System.Text.StringBuilder(item.Body ?? "");
+            }
+
+            flush();
+            return result;
+        }
+
+        private static bool EndsSentence(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return true;
+            char c = text[text.Length - 1];
+            return "。！？!?.;；…）)】”\"'".IndexOf(c) >= 0;
+        }
         private const int SmsImportLimit = 200;
 
         /// <summary>Short codes like 10086 are fine; all-zero placeholders and stray digits are not.</summary>

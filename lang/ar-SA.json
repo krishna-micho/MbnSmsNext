@@ -291,5 +291,10 @@
   "Msg.BlockedBody": "تم حجب الرقم؛ الرسائل الجديدة تصل بصمت",
   "Msg.UnblockedBody": "تم إلغاء الحجب؛ عاد التنبيه",
   "Settings.ImportHistory": "استيراد سجل الرسائل",
-  "Settings.ImportHistoryHint": "عند البدء يقرأ الرسائل المحفوظة في الوحدة ويدمجها في المحادثات؛ عند الإيقاف تُستقبل الرسائل الجديدة فقط"
+  "Settings.ImportHistoryHint": "عند البدء يقرأ الرسائل المحفوظة في الوحدة ويدمجها في المحادثات؛ عند الإيقاف تُستقبل الرسائل الجديدة فقط",
+  "Msg.CopyNumber": "Copy number",
+  "Msg.MarkRead": "Mark as read",
+  "Msg.ExportThread": "Export this conversation",
+  "Msg.Exported": "Exported",
+  "Msg.MarkUnread": "Mark as unread"
 }

@@ -197,6 +197,7 @@ namespace MbnSmsNext
                 Resources["Loc"] = Loc.Current;
                 Ui.Init();
                 Store.Current.Load();
+            Store.Current.MergeDuplicateThreads();
             Log.Verbose = Store.Current.Settings.LogVerbose;
                 Loc.Current.SetLanguage(Store.Current.Settings.Language);
                 Theme.Apply(Store.Current.Settings);

@@ -291,5 +291,10 @@
   "Msg.BlockedBody": "已攔截該號碼，來信將不再提醒",
   "Msg.UnblockedBody": "已解除攔截，來信會正常提醒",
   "Settings.ImportHistory": "匯入歷史簡訊",
-  "Settings.ImportHistoryHint": "啟動時讀取模組內已儲存的簡訊並合併到對話；關閉後只接收新簡訊"
+  "Settings.ImportHistoryHint": "啟動時讀取模組內已儲存的簡訊並合併到對話；關閉後只接收新簡訊",
+  "Msg.CopyNumber": "複製號碼",
+  "Msg.MarkRead": "標記為已讀",
+  "Msg.ExportThread": "匯出此對話",
+  "Msg.Exported": "已匯出",
+  "Msg.MarkUnread": "標記為未讀"
 }

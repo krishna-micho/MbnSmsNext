@@ -291,5 +291,10 @@
   "Msg.Block": "Block this number",
   "Msg.Unblock": "Unblock",
   "Msg.BlockedBody": "Number blocked; new messages arrive silently",
-  "Msg.UnblockedBody": "Unblocked; new messages will alert again"
+  "Msg.UnblockedBody": "Unblocked; new messages will alert again",
+  "Msg.CopyNumber": "Copy number",
+  "Msg.MarkRead": "Mark as read",
+  "Msg.ExportThread": "Export this conversation",
+  "Msg.Exported": "Exported",
+  "Msg.MarkUnread": "Mark as unread"
 }

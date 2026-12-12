@@ -184,7 +184,7 @@ namespace MbnSmsNext
                     }
                     if (string.IsNullOrEmpty(body)) continue;
                     int score = Score(body, enc, (dcs >> 2) & 0x03) - header;
-                    if (udhBytes > 0 && header == udhBytes) score += 40;
+                    if (udhBytes > 0 && header == udhBytes && score > 0) score += 40;
                     if (score > bestScore)
                     {
                         bestScore = score;
@@ -194,6 +194,12 @@ namespace MbnSmsNext
                 }
             }
 
+            // Last resort: some firmwares flag UDHI but send plain text.
+            if (string.IsNullOrEmpty(best) && udhi)
+            {
+                ReadBody(d, p, udl, dcs, false, r);
+                return;
+            }
             if (bestHeader > 0) ParseUdh(d, p + 1, Math.Max(0, (int)d[p]), r);
             r.Body = Clean(best);
         }

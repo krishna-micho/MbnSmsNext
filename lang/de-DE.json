@@ -291,5 +291,10 @@
   "Msg.BlockedBody": "Nummer gesperrt; neue Nachrichten kommen still an",
   "Msg.UnblockedBody": "Entsperrt; neue Nachrichten melden sich wieder",
   "Settings.ImportHistory": "SMS-Verlauf importieren",
-  "Settings.ImportHistoryHint": "Beim Start gespeicherte SMS aus dem Modul lesen und in Unterhaltungen einsortieren; aus: nur neue SMS empfangen"
+  "Settings.ImportHistoryHint": "Beim Start gespeicherte SMS aus dem Modul lesen und in Unterhaltungen einsortieren; aus: nur neue SMS empfangen",
+  "Msg.CopyNumber": "Copy number",
+  "Msg.MarkRead": "Mark as read",
+  "Msg.ExportThread": "Export this conversation",
+  "Msg.Exported": "Exported",
+  "Msg.MarkUnread": "Mark as unread"
 }

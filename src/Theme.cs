@@ -28,7 +28,10 @@ namespace MbnSmsNext
         public string SoundName = "default";     // built-in preset id, or "custom"
         public string SoundPath = "";           // absolute path when SoundName == "custom"
         public string SmsDeviceId = "";        // preferred WinRT SMS device, empty = default
-        public List<string> Blacklist = new List<string>();   // normalized numbers whose messages stay silent
+        public List<string> Blacklist = new List<string>();
+
+        /// <summary>Module-store records already imported, so restarting does not duplicate history.</summary>
+        public List<string> ImportedIds = new List<string>();
         public double WindowWidth = 1180;
         public double WindowHeight = 760;
 
@@ -58,6 +61,8 @@ namespace MbnSmsNext
             s.SoundPath = j.GetString("soundPath", s.SoundPath);
             s.ImportHistory = j.GetBool("importHistory", s.ImportHistory);
             s.SmsDeviceId = j.GetString("smsDevice", s.SmsDeviceId);
+            Json ids = j.GetArray("importedIds");
+            if (ids != null) foreach (Json e in ids.Items) { string v = e.StringValue; if (!string.IsNullOrEmpty(v)) s.ImportedIds.Add(v); }
             Json bl = j.GetArray("blacklist");
             if (bl != null) foreach (Json e in bl.Items) { string v = e.StringValue; if (!string.IsNullOrEmpty(v)) s.Blacklist.Add(v); }
             s.WindowWidth = j.GetInt("windowWidth", (int)s.WindowWidth);
@@ -92,6 +97,9 @@ namespace MbnSmsNext
             Json blOut = Json.NewArray();
             foreach (string n in Blacklist) blOut.Push(Json.Str(n));
             j.Add("blacklist", blOut);
+            Json idsOut = Json.NewArray();
+            foreach (string k in ImportedIds) idsOut.Push(Json.Str(k));
+            j.Add("importedIds", idsOut);
             j.Add("importHistory", ImportHistory);
             j.Add("windowWidth", (int)WindowWidth);
             j.Add("windowHeight", (int)WindowHeight);
