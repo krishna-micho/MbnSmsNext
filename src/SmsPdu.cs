@@ -83,7 +83,8 @@ namespace MbnSmsNext
 
         private static Decoded DecodeDeliver(byte[] d, int p, Decoded r)
         {
-            p += 1;                                  // first octet
+            int first = d[p];                         // TP first octet (TP-UDHI lives in bit 6)
+            p += 1;
             int oaDigits = d[p++];                   // address length in digits (may be odd)
             int toa = d[p++];                        // type of address
             
@@ -99,7 +100,7 @@ namespace MbnSmsNext
             r.Time = DecodeTimestamp(d, p);
             p += 7;
             int udl = d[p++];
-            ReadBody(d, p, udl, dcs, r);
+            ReadBody(d, p, udl, dcs, (first & 0x40) != 0, r);
             r.Ok = true;
             return r;
         }
@@ -126,11 +127,11 @@ namespace MbnSmsNext
             else if (vpf == 2) p += 7;
             r.Time = DateTime.Now;
             int udl = d[p++];
-            ReadBody(d, p, udl, dcs, r);
+            ReadBody(d, p, udl, dcs, (first & 0x40) != 0, r);
             r.Ok = true;
             return r;
         }
-                private static void ReadBody(byte[] d, int p, int udl, int dcs, Decoded r)
+                private static void ReadBody(byte[] d, int p, int udl, int dcs, bool udhi, Decoded r)
         {
             if (p >= d.Length) return;
             int remaining = d.Length - p;
@@ -143,7 +144,17 @@ namespace MbnSmsNext
             int bestScore = int.MinValue;
             int bestHeader = 0;
 
-            for (int header = 0; header <= 8; header++)
+            // When UDHI is set the payload really starts with a UDH: 1 length byte + UDHL bytes.
+            // The scoring pass alone used to pick header = 0 and leave the UDH bytes in the text
+            // (visible as a 2-4 character garbage prefix such as "Ԁ͸ȁ【河南应急】...").
+            int udhBytes = 0;
+            if (udhi && p < d.Length)
+            {
+                int udhl = d[p];
+                if (udhl >= 1 && p + 1 + udhl <= d.Length) udhBytes = 1 + udhl;
+            }
+
+            for (int header = 0; header <= 16; header++)
             {
                 if (header >= remaining) break;
                 int start = p + header;
@@ -173,6 +184,7 @@ namespace MbnSmsNext
                     }
                     if (string.IsNullOrEmpty(body)) continue;
                     int score = Score(body, enc, (dcs >> 2) & 0x03) - header;
+                    if (udhBytes > 0 && header == udhBytes) score += 40;
                     if (score > bestScore)
                     {
                         bestScore = score;
