@@ -690,6 +690,22 @@ namespace MbnSmsNext
                         + " len=" + (dd.Body == null ? 0 : dd.Body.Length) + " ref=" + dd.PartRef + "/" + dd.PartTotal
                         + " body=" + (dd.Body == null ? "" : dd.Body.Substring(0, Math.Min(18, dd.Body.Length))));
                 }
+                // The modem renumbers its records and shifts timestamps between boots, so
+                // neither can identify a message. Identity = (peer, direction, body) plus
+                // the occurrence index of that body inside this import batch.
+                System.Collections.Generic.Dictionary<string, int> existing =
+                    new System.Collections.Generic.Dictionary<string, int>();
+                foreach (Thread th in Store.Current.Threads)
+                {
+                    string tn = CleanNumber(th.Number);
+                    foreach (SmsMessage sm in th.Messages)
+                    {
+                        string ck = ContentKey(tn, sm.IsOut, sm.Body);
+                        int n; existing.TryGetValue(ck, out n); existing[ck] = n + 1;
+                    }
+                }
+                System.Collections.Generic.Dictionary<string, int> batch =
+                    new System.Collections.Generic.Dictionary<string, int>();
                 for (int i = 0; i < merged.Count; i++)
                 {
                     IncomingSms item = merged[i];
@@ -697,20 +713,18 @@ namespace MbnSmsNext
                     if (!IsUsableNumber(peer) || string.IsNullOrEmpty(item.Body)) continue;
                     bool outgoing = string.IsNullOrEmpty(item.From);
 
-                    string key = ImportKey(peer, item, outgoing);
+                    string ck = ContentKey(peer, outgoing, item.Body);
+                    int occ; batch.TryGetValue(ck, out occ); occ++; batch[ck] = occ;
+                    string key = ck + "|" + occ;
                     if (known.Contains(key)) { skipped++; continue; }
-                    // Fallback guard for records whose module id is unavailable.
-                    if (item.ModuleId == 0 && Store.Current.HasRecent(peer, item.Body, item.Time, 6))
-                    {
-                        known.Add(key); keysChanged = true; skipped++; continue;
-                    }
+                    int have; existing.TryGetValue(ck, out have);
+                    if (occ <= have) { known.Add(key); keysChanged = true; skipped++; continue; }
 
                     Thread th = Store.Current.GetOrCreateThread(peer);
                     if (outgoing) Store.Current.AddOutgoingHistory(th, item.Body, item.Time, 1);
                     else Store.Current.AddIncomingHistory(th, item.Body, item.Time, 1);
                     known.Add(key); keysChanged = true; added++;
                 }
-
                 if (keysChanged)
                 {
                     st.ImportedIds.Clear();
@@ -731,16 +745,11 @@ namespace MbnSmsNext
 
         private const int ImportIdLimit = 1200;
 
-        /// <summary>Stable key for one modem record (id + timestamp + direction + peer).</summary>
-        private static string ImportKey(string peer, IncomingSms item, bool outgoing)
+        /// <summary>Identity of a message body, independent of modem ids and timestamps.</summary>
+        private static string ContentKey(string peer, bool outgoing, string body)
         {
-            string head = peer + "|" + (outgoing ? "o" : "i") + "|";
-            string body = "h" + StableHash(item.Body ?? "").ToString("X8");
-            bool timeStable = item.TimeKnown && (DateTime.Now - item.Time).TotalMinutes > 10;
-            string tail = item.ModuleId > 0 ? item.ModuleId.ToString() : body;
-            return head + tail + (timeStable ? "|" + item.Time.Ticks.ToString() : "|" + body);
+            return peer + "|" + (outgoing ? "o" : "i") + "|" + StableHash(body ?? "").ToString("X8");
         }
-
         /// <summary>FNV-1a, stable across processes (string.GetHashCode is not).</summary>
         private static uint StableHash(string text)
         {

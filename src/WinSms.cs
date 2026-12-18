@@ -61,7 +61,7 @@ namespace MbnSmsNext
                     item.From = Nz(legacy.From);
                     item.To = Nz(legacy.To);
                     item.Body = Nz(legacy.Body);
-                    item.Time = legacy.Timestamp.DateTime;
+                    item.Time = legacy.Timestamp.LocalDateTime;
                     return item;
                 }
 
@@ -71,7 +71,7 @@ namespace MbnSmsNext
                     item.From = Nz(text.From);
                     item.To = SafeTo(text);
                     item.Body = Nz(text.Body);
-                    item.Time = text.Timestamp.DateTime;
+                    item.Time = text.Timestamp.LocalDateTime;
                     return item;
                 }
 

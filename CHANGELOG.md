@@ -6,6 +6,18 @@ All notable changes to MbnSms Next are recorded here. The format follows
 
 [English](CHANGELOG.md) · [简体中文](CHANGELOG.zh-CN.md)
 
+## [2.1.4] — 2026-12-18
+
+### 重启后重复收取旧短信
+
+- 导入去重不再依赖模组的记录号与时间戳：模组的记录号在重新枚举后会变、时间戳在 UTC 与本地时间之间摇摆，导致同一条消息每次开机都被当成新消息写入。现在用 `号码 | 方向 | 正文指纹` 加「同正文在本次导入中的第几次出现」作为身份，只有库里确实不够这么多条时才补写。
+- 升级兼容：旧版 `importedIds` 里的键格式直接忽略，改为和库里已有消息比对，因此升级后不会把已存在的内容再导入一遍。
+- 修复加载时间：`data.json` 里的 UTC 时间（`…Z`）此前会被 `AdjustToUniversal` 再转一次，界面显示成 UTC 钟点（03:10 而非 11:10）；现在按原始时区解析并统一转本地，历史消息显示恢复正确。
+- 接收路径（`WinSms`）：`SmsTextMessage` 与 `ISmsTextMessage` 的 `Timestamp.DateTime` 改为 `LocalDateTime`，与 `SmsTextMessage2` 分支保持一致。
+
+### 数据安全
+
+- `data.json` 保存时用 `File.Replace` 同时留一份 `data.json.bak`；加载失败（JSON 损坏）时自动从 `.bak` 拷回并重试，不再静默重置为空库。
 ## [2.1.2] — 2026-12-12
 
 ### 黑名单

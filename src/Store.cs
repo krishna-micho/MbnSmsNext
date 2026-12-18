@@ -184,8 +184,9 @@ namespace MbnSmsNext
                                 {
                                     DateTime when;
                                     if (!DateTime.TryParse(m.GetString("time", ""), CultureInfo.InvariantCulture,
-                                            DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeLocal, out when))
+                                            DateTimeStyles.RoundtripKind, out when))
                                         when = DateTime.Now;
+                                    if (when.Kind == DateTimeKind.Utc) when = when.ToLocalTime();
                                     t.Messages.Add(new SmsMessage
                                     {
                                         Id = m.GetString("id", NewId("m")),
@@ -209,7 +210,20 @@ namespace MbnSmsNext
             }
             catch (Exception ex)
             {
-                Log.Error("数据加载失败，将使用演示数据", ex);
+                string bak = AppEnv.DataFile + ".bak";
+                if (!_triedBackup && File.Exists(bak))
+                {
+                    _triedBackup = true;
+                    try
+                    {
+                        File.Copy(bak, AppEnv.DataFile, true);
+                        Log.Warn("主数据损坏，已从备份恢复");
+                        Load();
+                        return;
+                    }
+                    catch (Exception ex2) { Log.Error("备份恢复失败", ex2); }
+                }
+                Log.Error("数据加载失败，将使用空数据", ex);
                 Threads.Clear(); Contacts.Clear(); Templates.Clear();
                 loaded = false;
             }
@@ -281,7 +295,7 @@ namespace MbnSmsNext
             {
                 string tmp = AppEnv.DataFile + ".tmp";
                 File.WriteAllText(tmp, root.ToJson(true), new UTF8Encoding(false));
-                if (File.Exists(AppEnv.DataFile)) File.Replace(tmp, AppEnv.DataFile, null);
+                if (File.Exists(AppEnv.DataFile)) File.Replace(tmp, AppEnv.DataFile, AppEnv.DataFile + ".bak");
                 else File.Move(tmp, AppEnv.DataFile);
                 _dirty = false;
             }
@@ -721,6 +735,7 @@ namespace MbnSmsNext
 
         /// <summary>True when the data file was missing or empty — the caller decides whether to seed demo content.</summary>
         public bool NeedsFirstSeed { get; set; }
+        private bool _triedBackup;
 
         /// <summary>True when anything still carries the demo flag.</summary>
         // ------------------------------------------------------- demo signatures
